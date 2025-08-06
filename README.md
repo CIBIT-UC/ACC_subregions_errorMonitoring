@@ -1,2 +1,4 @@
-# ACC_subregions_errorMonitoring
-Repository for code used for the stimulus and data analysis of the study "Parcellation of the anterior cingulate cortex error monitoring circuitry revealed by a functional reversal point".
+# Folders:
+- Task: stimulus code. **Requirements**: Psychtoolbox 3.0
+- Protocol_definition: response analysis to define the protocol (triggers and durations) and use it in the GLM.
+- MRI_processing_pipeline: MRI data processing using BrainVoyager and FSL. Read pipeline.txt. **Requirements**: BV22.4, FSL, bvbabel (https://github.com/ofgulban/bvbabel) and physiocorr (https://github.com/BrainInnovation/physiocorr).
