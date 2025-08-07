@@ -1,4 +1,4 @@
- function [S] = initSettings(S)
+ function [S] = initSettings(S,path)
 %Initialise parameters for the error monitoring fmri protocol.
 % Usage: [S] = initSettings(S);
 %
@@ -43,7 +43,7 @@
     S.catchTrials = randi([1 S.NrTrials],1,8);
     
     % ============== Import Textures ==============
-    dir_fig = 'C:\toolbox\paradigm_fMRI\SocialErrorMonitoring\Paradigm - ACC subregions\Task\figures\';
+    dir_fig = strcat(path,'Task\figures\');
 
     dir_rect_green = strcat(dir_fig, 'rect_green\');
     dir_rect_red = strcat(dir_fig, 'rect_red\');
@@ -214,4 +214,5 @@
     
     S.changeRuleTime = 0;
     
+
 end
