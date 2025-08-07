@@ -11,7 +11,8 @@
     end
     run = 6;
     S.RUN_ID = strcat('_R',mat2str(run));
-    dir_path = 'C:\toolbox\paradigm_fMRI\SocialErrorMonitoring\Paradigm - ACC subregions\data';
+    path = 'C:\toolbox\paradigm_fMRI\SocialErrorMonitoring\Paradigm - ACC subregions\';
+    path_out = strcat(path,'data');
     filename = [S.SUBJECT S.RUN_ID];
     
     % --- Trigger and Response box
@@ -27,11 +28,12 @@
     rect_diam_order = rect_diam_order.rect_diam_order_all(subject,:);
     
 %% Initialize
-    [S] = initSettings(S);
+    addpath(strcat(path,'Task\toolbox\'));
+    [S] = initSettings(S,path);
    
     Output = struct();
     Output.S = S;
-    S.output_path = dir_path;  
+    S.output_path = path_out;  
     
     HideCursor();
     
@@ -49,6 +51,7 @@
     Output.rect_diam = rect_diam_order(run);
 
 %% Save Data
-    cd(dir_path);
+    cd(path_out);
     save(filename);
+
     
