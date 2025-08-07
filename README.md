@@ -7,6 +7,6 @@
 - LMM_ACC_Yale_Feedback: code for studying the influence of feedback on ACC activity. **Requirements**: Matlab R2019b, SPM12, SPSS V27.
 - EDA_analysis: code for running the EDA analysis. **Requirements**: Python 3.10, BV V22.4, SPSS V27, [bvbabel](https://github.com/ofgulban/bvbabel), [neurokit2](https://neuropsychology.github.io/NeuroKit/), [matplotlib](https://matplotlib.org/), [numpy](https://numpy.org/), [bvbabel](https://github.com/ofgulban/bvbabel), [scipy](https://scipy.org/), [pandas](https://pandas.pydata.org/).
 
-  # Installation
-  - Download and unzip the code;
-  - Follow the instructions of each folder (readme.txt or pipeline.txt).
+# Installation
+- Download and unzip the code;
+- Follow the instructions of each folder (readme.txt or pipeline.txt).
