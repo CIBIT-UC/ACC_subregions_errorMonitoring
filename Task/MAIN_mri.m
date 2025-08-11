@@ -48,10 +48,11 @@
         Output= Paradigm_MRI_errorObservation(S, rect_diam_order(run));
         Output.runType = 3;
     end
-    Output.rect_diam = rect_diam_order(run);
+    Output.rect_losang = rect_diam_order(run);
 
 %% Save Data
     cd(path_out);
     save(filename);
 
     
+
