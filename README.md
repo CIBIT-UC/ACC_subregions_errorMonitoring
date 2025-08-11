@@ -9,4 +9,4 @@
 
 # Installation
 - Download and unzip the code;
-- Follow the instructions of each folder (readme.txt or pipeline.txt).
+- Follow the instructions of each folder (README.txt).
