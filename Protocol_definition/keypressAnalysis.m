@@ -251,6 +251,9 @@ for s = 2:11
             end
         end
     end
-    catchT_errorRate = [catchT_errorRate sum(catch_trials == "Error")/length(catch_trials)];
+    if length(catch_trials)>0
+        catchT_errorRate = [catchT_errorRate sum(catch_trials == "Error")/length(catch_trials)];
+    end
 end
+
 
