@@ -32,6 +32,7 @@ for s = 2:11
         nrun = strcat('R',num2str(r));
         triggers = load(strcat(dir_files, sub, '\Mat\', sub, '_', nrun, '.mat'));
         triggers = triggers.Output;
+        rect_diam = triggers.rect_losang;
         
         if triggers.runType ~= 3
             
@@ -70,13 +71,13 @@ for s = 2:11
                     picNr = triggers.dataMat(1,t);
                     
                     if (picNr >= 1 && picNr <= 4) || (picNr >= 13 && picNr <= 16)
-                        if (triggers.rect_diam == 1 && t<25) || (triggers.rect_diam == 2 && t>24)
+                        if (rect_diam == 1 && t<25) || (rect_diam == 2 && t>24)
                             targetShown= 1; % Right hand
                         else
                             targetShown= 2; % Left hand
                         end
                     else
-                        if (triggers.rect_diam == 1 && t<25) || (triggers.rect_diam == 2 && t>24)
+                        if (rect_diam == 1 && t<25) || (rect_diam == 2 && t>24)
                             targetShown= 2; % Left hand
                         else
                             targetShown= 1; % Right hand
@@ -205,7 +206,7 @@ for s = 2:11
 
             for t=1:length(triggers.dataMat)
                 
-                if (triggers.rect_diam == 1 && t<25) || (triggers.rect_diam == 2 && t>24)
+                if (rect_diam == 1 && t<25) || (rect_diam == 2 && t>24)
                     resp_18 = [6,7,9,12];
                     resp_19 = [5,8,10,11];
                     resp_20 = [2,3,13,16];
@@ -252,3 +253,4 @@ for s = 2:11
     end
     catchT_errorRate = [catchT_errorRate sum(catch_trials == "Error")/length(catch_trials)];
 end
+
