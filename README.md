@@ -11,5 +11,5 @@
 - Download and unzip the code;
 - Follow the instructions of each folder (README.txt).
 
-# Installation
+# Data
 The data generated during the current study are available in the OpenNeuro repository - DOI [10.18112/openneuro.ds006550.v1.0.0](10.18112/openneuro.ds006550.v1.0.0).
