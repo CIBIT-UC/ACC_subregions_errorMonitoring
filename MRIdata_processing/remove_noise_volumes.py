@@ -5,22 +5,23 @@ import numpy as np
 import nibabel as nb
 from bvbabel import fmr
 
-prep_dir = glob.glob('F:\ACC_subregions\Data\P*')
+prep_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 prep_dir.sort()
 
 for sub in prep_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
 
-    run_dir = glob.glob(os.path.join(sub,'MRI', 'nifti', 'func', 'run*'))
+    run_dir = glob.glob(os.path.join(sub, 'func', '*bold.nii'))
     run_dir.sort()
+    print(run_dir)
     
     for run in run_dir:
         
         run_name = os.path.basename(run)
-        print('current run: ', run_name) 
+        print('current run: ', run_name[-15:-9])
 
-        nifti_file = glob.glob(run + '/raw/*.nii')[0]
+        nifti_file = run
         nii = nb.load(nifti_file)
                     
         nii_data = np.asarray(nii.dataobj, dtype=np.uint16)
@@ -33,12 +34,9 @@ for sub in prep_dir:
                    nii.header["pixdim"][2],
                    nii.header["pixdim"][3]]
                    
-        nifti_raw_files = glob.glob(run + '/raw/*.nii')
-        nifti_raw_files.sort()
-        bv.open_document(nifti_raw_files[0])
+        bv.open_document(nifti_file)
             
-        fmr_file = glob.glob(run + '/raw/*.fmr')[0]
-        print(fmr_file)
+        fmr_file = glob.glob(sub + '/derivatives/rawdata_bv/func/*bold.fmr')[0]
         print('Current fmr file: ', os.path.basename(fmr_file))
             
         fmr_header, data = fmr.read_fmr(fmr_file) 
@@ -54,9 +52,10 @@ for sub in prep_dir:
         fmr_header["SliceThickness"] = voxdims[2]
         fmr_header["TE"] = 22
                     
-        path_fmr = os.path.join(run, 'stc_mc')
+        path_fmr = os.path.join(sub, 'func', run_name[-15:-9], 'stc_mc')
         
         if os.path.isdir(path_fmr) is False:
-            os.mkdir(path_fmr) 
+            os.makedirs(path_fmr) 
         
-        fmr.write_fmr(os.path.join(path_fmr, "{}_{}_noNV.fmr".format(sub_name, run_name)), fmr_header, nii_data)
+        fmr.write_fmr(os.path.join(path_fmr, "{}noNV.fmr".format(run_name[:-8])), fmr_header, nii_data)
+        
