@@ -1,6 +1,6 @@
 BV - Python development
-1. remove_noise_volumes (~30s/run)
-2. fmri_SSTC_MC
+1. remove_noise_volumes (~30s/run) - output: fmr file (and others) without the last noise volumes.
+2. fmri_SSTC_MC (~4min/run) - output: fmr file (and others) following slice timing and motion corrections.
 3. fmr2nii
 4. create_input_topup
 
@@ -49,4 +49,5 @@ BV - Python development
 
 BV
 24. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
