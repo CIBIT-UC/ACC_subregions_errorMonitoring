@@ -1,8 +1,8 @@
 clear all; clc
 %% 
 
-data = dir('/DATAPOOL/ERRORMONITORING/ACC_subregions/P*'); 
-vois_dir = '/DATAPOOL/ERRORMONITORING/group_level_analysis/ROIs/Atlas/';
+data = dir('F:/ACCsubregions_data/sub-*'); 
+vois_dir = 'F:/ACCsubregions_data/ROIs/Atlas/';
 
 % Yale Atlas
 CG_A_voi = [vois_dir, 'Yale/ACC/CG_A.nii'];
@@ -35,13 +35,7 @@ idx = 1;
 for i = 1:size(data,1)
     
     fprintf(data(i).name);
-    data_func = dir([data(i).folder, '/', data(i).name, '/nifti/func/run*']);
-    
-    if data_func(end).name == "run_PA"
-        runs = [1:size(data_func,1)-1];
-    else
-        runs = [1:size(data_func,1)];
-    end
+    data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
     
     for j = runs
         
@@ -56,9 +50,10 @@ for i = 1:size(data,1)
             SPM = SPM.SPM;
             
             % Load protocol
-            protocol = load([data(i).folder, '/', data(i).name, '/protocol/protocol_R', ...
-                mat2str(j), '.mat']);
-            protocol = protocol.prt_table;
+            protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
+            protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+            protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
+            protocol = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
             
             trials = find(contains(SPM.xX.name, "resp_idx_"));
             
@@ -106,7 +101,7 @@ for i = 1:size(data,1)
                     inst = "Anti_red";        
                 end
                     
-                if protocol{ntrial,1} == "Correct_f"
+                if protocol{ntrial,3} == "Correct_f"
                     performance = "Correct";
                 else
                     performance = "Error";
