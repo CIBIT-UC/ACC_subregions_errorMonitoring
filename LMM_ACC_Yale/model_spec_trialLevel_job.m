@@ -37,8 +37,8 @@ for i = 1:size(data,1)
             scans = [scans; scan];
 
         end
-        
-        protocol_dir = strcat(data_dir,sub,"\beh\");
+
+        protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
         protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
         protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
         protocol_table = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
