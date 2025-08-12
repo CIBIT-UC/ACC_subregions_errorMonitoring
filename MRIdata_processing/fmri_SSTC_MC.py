@@ -2,14 +2,14 @@
 
 import os, glob
 
-prep_dir = glob.glob('F:\ACC_subregions\Data\P*')
+prep_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 prep_dir.sort()
 
 for sub in prep_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
 
-    run_dir = glob.glob(os.path.join(sub,'MRI', 'nifti', 'func', 'run*'))
+    run_dir = glob.glob(os.path.join(sub,'func','run*'))
     run_dir.sort()
     print(run_dir)
         
@@ -37,3 +37,4 @@ for sub in prep_dir:
         else:
             print(f"  Error loading {os.basename(nifti_file)} of participant")
     print(f"Finished processing participant {sub_name}")  
+
