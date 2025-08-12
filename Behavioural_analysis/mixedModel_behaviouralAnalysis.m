@@ -7,6 +7,8 @@
 %% 
 clc; clear all; close all
 %% 
+data_dir = "F:\ACCsubregions_data\";
+%% 
 happy_green = [1,2,5,6];
 happy_red = [9,10,13,14];
 sad_green = [3,4,7,8];
@@ -26,9 +28,9 @@ ncorr=[];
 for s = 2:11
     
     if s < 10
-        sub = strcat('P0',num2str(s));
+        sub = strcat('sub-0',num2str(s));
     else
-        sub = strcat('P',num2str(s));
+        sub = strcat('sub-',num2str(s));
     end
     
     if s~=10
@@ -38,26 +40,27 @@ for s = 2:11
     end
     
     for r=runs
-    
-        protocol = load(strcat("F:\ACC_subregions\Data\", sub, ...
-            "\protocol\protocol_R", mat2str(r), ".mat"));
-        protocol = protocol.prt_table;
         
-        if sum(protocol.Condition=="Obs_corr" | protocol.Condition=="Obs_err")==0
+        protocol_dir = strcat(data_dir,sub,"\beh\");
+        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+        protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
+        protocol = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
+        
+        if sum(protocol.trial_type=="Obs_corr" | protocol.trial_type=="Obs_err")==0
             
             for i=1:4  
             
                 mixed_model{idx,1} = sub;  % Participant
                 mixed_model{idx,2} = r;                         % Run
 
-                if sum(protocol.Condition=="Fdbck_corr" | protocol.Condition=="Fdbck_err") == 0
+                if sum(protocol.trial_type=="Fdbck_corr" | protocol.trial_type=="Fdbck_err") == 0
                     mixed_model{idx,3} = "Response";            % Condition
-                    N_corr = sum(ismember(protocol.Instruction,inst(i,:)) & protocol.Condition == "Correct");
-                    N_err = sum(ismember(protocol.Instruction,inst(i,:)) & protocol.Condition == "Error");
+                    N_corr = sum(ismember(protocol.stimulus_type,inst(i,:)) & protocol.trial_type == "Correct");
+                    N_err = sum(ismember(protocol.stimulus_type,inst(i,:)) & protocol.trial_type == "Error");
                 else
                     mixed_model{idx,3} = "Feedback";            % Condition
-                    N_corr = sum(ismember(protocol.Instruction,inst(i,:)) & protocol.Condition == "Fdbck_corr");
-                    N_err = sum(ismember(protocol.Instruction,inst(i,:)) & protocol.Condition == "Fdbck_err");
+                    N_corr = sum(ismember(protocol.stimulus_type,inst(i,:)) & protocol.trial_type == "Fdbck_corr");
+                    N_err = sum(ismember(protocol.stimulus_type,inst(i,:)) & protocol.trial_type == "Fdbck_err");
                 end
 
                 mixed_model{idx,4} = inst_name(i);            % Instruction
@@ -80,4 +83,5 @@ mixed_model_table = array2table(mixed_model, 'VariableNames', ...
     {'Participant', 'Run', 'Condition', 'Instruction', 'Error_rate', 'Age', 'Gender'});
 
 writetable(mixed_model_table, ...
-    strcat('F:\ACC_subregions\Data\mixedModel_behaviouralData.xls'));
+    strcat(data_dir,'mixedModel_behaviouralData.xls'));
+    
