@@ -1,19 +1,18 @@
 """Read BrainVoyager FMR file format and convert it to nifti for topup."""
 
-import os
 import numpy as np
 import nibabel as nb
 import bvbabel
 import os, glob
 
-prep_dir = glob.glob('F:\ACC_subregions\Data\P*')
+prep_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 prep_dir.sort()
 
 for sub in prep_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
         
-    run_dir = glob.glob(os.path.join(sub, "MRI", "nifti", "func", 'run*'))
+    run_dir = glob.glob(os.path.join(sub, "func", 'run*'))
     run_dir.sort()
 
     for run in run_dir:
@@ -32,7 +31,7 @@ for sub in prep_dir:
 
         # Save nifti
         basename = os.path.split(fmr_file)[1]
-        outname = run + "\\topup\\" + "{}.nii.gz".format(basename)
+        outname = run + "\\topup\\" + "{}.nii.gz".format(basename[:-4])
 
         # Export nifti (assign an identity matrix as affine with default header)
         img = nb.Nifti1Image(data, affine=np.eye(4))
@@ -40,4 +39,4 @@ for sub in prep_dir:
         print('Current nifti file: ', outname)
 
     print("Finished.")
-      
+    
