@@ -89,11 +89,11 @@ for i = 1:size(data,1)
                     ntrial = str2num(cond_name(16:17));
                 end
                 
-                if ((sum(strcmp(unique(string(protocol.Condition)), 'Fdbck_corr')) == 0 ...
-                        && sum(strcmp(unique(string(protocol.Condition)), 'Fdbck_err')) == 0) && ...
-                        (protocol{ntrial,1} == "Correct" || protocol{ntrial,1} == "Error" || ...
-                            protocol{ntrial,1} == "Obs_corr" || protocol{ntrial,1} == "Obs_err")) || ...
-                            protocol{ntrial,1} == "Fdbck_corr" || protocol{ntrial,1} == "Fdbck_err"
+                if ((sum(strcmp(unique(string(protocol.trial_type)), 'Fdbck_corr')) == 0 ...
+                        && sum(strcmp(unique(string(protocol.trial_type)), 'Fdbck_err')) == 0) && ...
+                        (protocol{ntrial,3} == "Correct" || protocol{ntrial,3} == "Error" || ...
+                            protocol{ntrial,3} == "Obs_corr" || protocol{ntrial,3} == "Obs_err")) || ...
+                            protocol{ntrial,3} == "Fdbck_corr" || protocol{ntrial,3} == "Fdbck_err"
 
                     if sum(ismember(happy_green, protocol{ntrial,4})) == 1
                         inst = "Happy_green";        % Instruction
@@ -105,16 +105,16 @@ for i = 1:size(data,1)
                         inst = "Sad_red";        
                     end
                     
-                    if protocol{ntrial,1} == "Correct" || protocol{ntrial,1} == "Obs_corr" || ...
-                            protocol{ntrial,1} == "Fdbck_corr"
+                    if protocol{ntrial,3} == "Correct" || protocol{ntrial,3} == "Obs_corr" || ...
+                            protocol{ntrial,3} == "Fdbck_corr"
                         performance = "Correct";
                     else
                         performance = "Error";
                     end
                     
-                    if protocol{ntrial,1} == "Obs_corr" || protocol{ntrial,1} == "Obs_err"
+                    if protocol{ntrial,3} == "Obs_corr" || protocol{ntrial,3} == "Obs_err"
                         condition = "Observation";
-                    elseif protocol{ntrial,1} == "Fdbck_corr" || protocol{ntrial,1} == "Fdbck_err"
+                    elseif protocol{ntrial,3} == "Fdbck_corr" || protocol{ntrial,3} == "Fdbck_err"
                         condition = "Feedback";
                     else
                         condition = "Response";
