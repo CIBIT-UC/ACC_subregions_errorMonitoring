@@ -1,17 +1,11 @@
 
 ind = 1;
-data = dir('/DATAPOOL/ERRORMONITORING/ACC_subregions/P*'); 
+data = dir('F:/ACCsubregions_data/sub-*'); 
 %% 
 for i = 1:size(data,1)
         
     fprintf(data(i).name);
-    data_func = dir([data(i).folder, '/', data(i).name, '/nifti/func/run*']);
-    
-    if data_func(end).name == "run_PA"
-        runs = [1:size(data_func,1)-1];
-    else
-        runs = [1:size(data_func,1)];
-    end
+    data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
     
     for j = runs
         
