@@ -1,25 +1,20 @@
 ind = 1;
-data = dir('/DATAPOOL/ERRORMONITORING/ACC_subregions/P*'); 
+data = dir('F:/ACCsubregions_data/sub-*'); 
 %% 
 for i = 1:size(data,1)
     
     fprintf(data(i).name);
-    data_func = dir([data(i).folder, '/', data(i).name, '/nifti/func/run*']);
-    
-    if data_func(end).name == "run_PA"
-        runs = [1:size(data_func,1)-1];
-    else
-        runs = [1:size(data_func,1)];
-    end
+    data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
     
     for j = runs
         
-        protocol = load([data(i).folder, '/', data(i).name, '/protocol/protocol_R', ...  
-            data_func(j).name(4:end), '.mat']);
-        protocol_table = protocol.prt_table;
+        protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
+        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+        protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
+        protocol_table = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
         
-        if sum(strcmp(unique(string(protocol_table.Condition)), 'Fdbck_corr')) ~= 0 || ...
-                sum(strcmp(unique(string(protocol_table.Condition)), 'Fdbck_err')) ~= 0
+        if sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_corr')) ~= 0 || ...
+                sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_err')) ~= 0
     
             dir_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial_errF'];  
 
@@ -28,7 +23,7 @@ for i = 1:size(data,1)
             end
 
             TR=1;
-            hpf= 10000; %<------------------------ We already performed high-pass filtering in BV
+            hpf= 10000; % We already performed high-pass filtering in BV
 
             matlabbatch{ind}.spm.stats.fmri_spec.dir = {dir_folder};
             matlabbatch{ind}.spm.stats.fmri_spec.timing.units = 'secs'; 
@@ -54,12 +49,12 @@ for i = 1:size(data,1)
 
             c=0;
             for t=1:height(protocol_table)
-                if string(protocol_table.Condition(t)) == "Correct_f" || string(protocol_table.Condition(t)) == "Error_f"
+                if string(protocol_table.trial_type(t)) == "Correct_f" || string(protocol_table.trial_type(t)) == "Error_f"
                     c=c+1;
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name = strcat('resp_idx_',num2str(t));
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).onset = ...
-                            protocol_table.Onset_time(t);               
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.Duration(t);     
+                            protocol_table.onset(t);               
+                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.duration(t);     
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).tmod = 0;
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod = struct('name', {}, 'param', {}, 'poly', {});
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth = 1;
@@ -69,12 +64,12 @@ for i = 1:size(data,1)
             end
 
             for c2=1:length(other_cond)
-            if sum(string(protocol_table.Condition) == other_cond(c2)) > 0
+            if sum(string(protocol_table.trial_type) == other_cond(c2)) > 0
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).name = char(other_cond(c2));
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).onset = ...
-                    protocol_table.Onset_time(find(string(protocol_table.Condition) == other_cond(c2))).'; 
+                    protocol_table.onset(find(string(protocol_table.trial_type) == other_cond(c2))).'; 
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).duration = ...
-                    protocol_table.Duration(find(string(protocol_table.Condition) == other_cond(c2))).';  
+                    protocol_table.duration(find(string(protocol_table.trial_type) == other_cond(c2))).';  
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).tmod = 0;
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).pmod = struct('name', {}, 'param', {}, 'poly', {});
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).orth = 1;
