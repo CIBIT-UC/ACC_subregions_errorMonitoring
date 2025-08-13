@@ -4,12 +4,12 @@ data = dir('F:/ACCsubregions_data/sub-*');
 datain='F:/ACCsubregions_data/datain.txt';
 
 %% 
-for i = 2:11
+for i = 1:10
     
     fprintf(data(i).name);
     data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
     
-    if i==10
+    if i==9
         runs=[1:5];
     else
         runs=[1:6];
