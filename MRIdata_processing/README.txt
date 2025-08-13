@@ -10,7 +10,7 @@ Matlab (FSL)
 
 BV - Python development
 7. nii2fmr.py (~1min/run) - output: fmr file with the topup correction.
-8.temporal_filtering.py
+8.temporal_filtering.py (~30s/run) - output: fmr file with filtered data.
 9. vmr_IIHC.py
 
 BV
@@ -44,6 +44,7 @@ BV - Python development
 
 BV
 23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
