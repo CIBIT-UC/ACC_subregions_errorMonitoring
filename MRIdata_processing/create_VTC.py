@@ -5,34 +5,34 @@ import os
 import glob
 
 # =============================================================================
-STUDY_PATH = "F:\ACC_subregions\Data"
-SUBJ = ["P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
+data_dir.sort()
 
-for su in SUBJ:
-    
-    if su == "P10":
-        RUNS = ["run1","run2","run3","run4","run5"]
-    else:
-        RUNS = ["run1","run2","run3","run4","run5","run6"]
+for sub in data_dir:
+    sub_name = os.path.basename(sub)
+    print('Current participant: ',sub_name)
    
-    VMR = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','anat','vmr','*IIHC_ISO-1mm.vmr'))[0]
+    VMR = glob.glob(os.path.join(sub,'derivatives','rawdata_bv','anat','*IIHC_ISO-1mm.vmr'))[0]
     doc_vmr = bv.open(VMR)
     
-    mni_trf_file = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','anat','vmr','*trf'))[0]
+    mni_trf_file = glob.glob(os.path.join(sub,'derivatives','rawdata_bv','anat','*trf'))[0]
     
-    for fmr_run in RUNS:
+    run_dir = glob.glob(os.path.join(sub,'func','run*'))
+    run_dir.sort()
+    
+    for fmr_run in run_dir:
         
         # Input files
         
-        coreg_ia_trf_file = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','func',fmr_run,'topup','*IA.trf'))[0]
-        coreg_fa_trf_file = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','func',fmr_run,'topup','*FA.trf'))[0]
+        coreg_ia_trf_file = glob.glob(os.path.join(sub,'func',fmr_run,'topup','*IA.trf'))[0]
+        coreg_fa_trf_file = glob.glob(os.path.join(sub,'func',fmr_run,'topup','*FA.trf'))[0]
         
-        PATH_OUT = os.path.join(STUDY_PATH,su,'MRI','nifti','func',fmr_run,'vtc')
+        PATH_OUT = os.path.join(sub,'func',fmr_run,'vtc')
         
         if os.path.isdir(PATH_OUT) is False:
             os.mkdir(PATH_OUT) 
         
-        fmr_file = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','func',fmr_run,'topup','*topup_THP0.01Hz.fmr'))[0]
+        fmr_file = glob.glob(os.path.join(sub,'func',fmr_run,'topup','*topup_THP0.01Hz.fmr'))[0]
 
         #// Output name
         VTC = PATH_OUT + "\\" + os.path.basename(fmr_file[:-4]) + "_BBR.vtc"
