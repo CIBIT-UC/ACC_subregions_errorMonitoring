@@ -1,13 +1,13 @@
 % Geometric Distortions Correction - compute topup 
 
-data = dir('/DATAPOOL/ERRORMONITORING/ACC_subregions/P*'); 
-datain='/DATAPOOL/ERRORMONITORING/ACC_subregions/datain.txt';
+data = dir('F:/ACCsubregions_data/sub-*'); 
+datain='F:/ACCsubregions_data/datain.txt';
 
 %% 
-for i = 1:10
+for i = 2:11
     
     fprintf(data(i).name);
-    data_func = dir([data(i).folder, '/', data(i).name, '/nifti/func/run*']);
+    data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
     
     if i==10
         runs=[1:5];
