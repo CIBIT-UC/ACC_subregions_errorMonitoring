@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Nifti to fmr (following topup)
 """
@@ -9,19 +8,17 @@ import nibabel as nb
 import matplotlib.pyplot as plt
 import numpy as np
 
-data_dir = glob.glob('F:\ACC_subregions\Data\P*')
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 data_dir.sort()
-print(data_dir)
-print('\n')
 
 for sub in data_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
     
-    run_dir = glob.glob(os.path.join(sub,'MRI', 'nifti', 'func', 'run*'))
+    run_dir = glob.glob(os.path.join(sub, 'func', 'run*'))
     run_dir.sort()
     
-    for run in run_dir[:-1]:
+    for run in run_dir:
         print('current session: ', os.path.basename(run)) 
         
         nii_file = glob.glob(os.path.join(run, 'topup', '*SCCTBL_3DMCTS_topup.nii.gz'))[0]
