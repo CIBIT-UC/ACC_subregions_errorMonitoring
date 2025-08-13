@@ -28,7 +28,7 @@ Python
 17. BatchProcessingPhysioFiles.py (physiocorr Python library)
 
 BV - Python development
-18. predictors_filtering.py
+18. predictors_filtering.py (few seconds) - output: filtered predictors.
 
 BV
 19. Create sdm: deconvolution, including nuisance regressors
@@ -38,6 +38,7 @@ BV - Python development
 
 BV
 21. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
