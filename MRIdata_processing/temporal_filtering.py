@@ -5,18 +5,16 @@ brain voyager FMR temporal filtering
 
 import os, glob
 
-data_dir = glob.glob('F:/ACC_subregions/Data/P*')
+data_dir = glob.glob('F:/ACCsubregions_data/sub-*')
 data_dir.sort()
-print(data_dir)
-print('\n')
 
 for sub in data_dir:
     sub_name = os.path.basename(sub)
 
-    run_dir = glob.glob(os.path.join(sub,'MRI','nifti','func','R*'))
+    run_dir = glob.glob(os.path.join(sub,'func','run*'))
     run_dir.sort()
     
-    for run in run_dir[:-1]:
+    for run in run_dir:
         
         print('Current participant: ',sub_name)
         print('Current run: ',run)    
