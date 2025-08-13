@@ -8,39 +8,37 @@ import glob
 
 # =============================================================================
 
-STUDY_PATH = "F:/ACC_subregions/Data"
-SUBJ = ["P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
+data_dir.sort()
 
-vmr_file = 'C:/Users/Camila Dias/Documents/BrainVoyager/MNITemplates/MNI_ICBM152_T1_NLIN_ASYM_09c_BRAIN.vmr'
+vmr_file = 'F:/ACCsubregions_data/MNI_ICBM152_T1_NLIN_ASYM_09c_BRAIN.vmr' # BV template
+doc = brainvoyager.open(vmr_file)
 
-for su in SUBJ:
-    print('Working on {}'.format(su))
+for sub in data_dir:
+    sub_name = os.path.basename(sub)
+    print(sub_name)
+
     # // Testing batch script
-    PATH_VMR = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'anat', 'vmr')
-    PATH_GLM = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'GLM')
+    PATH_GLM = os.path.join(sub, 'MRI','GLM')
 
     if not os.path.exists(PATH_GLM):
         os.mkdir(PATH_GLM)
-        
-    doc = brainvoyager.open(vmr_file)
+    
     doc.clear_multistudy_glm_definition()
     
-    if su == "P10":
-        RUNS = ["run1", "run2", "run3", "run4", "run5"]
-    else:
-        RUNS = ["run1", "run2", "run3", "run4", "run5", "run6"]
-
+    run_dir = glob.glob(os.path.join(sub,'func', 'run*'))
+    run_dir.sort()
+    
     print('Creating .MDM')
-    for itrun in RUNS:
-        
-        print(itrun)
+    for run in run_dir:
+        run_name = os.path.basename(run)        
+        print(run_name)
 
-        PATH_VTC = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'func', itrun, 'vtc')
+        PATH_VTC = os.path.join(run, 'vtc')
         vtc_file = glob.glob(os.path.join(PATH_VTC, '*2.00vx.vtc'))[0]
-        print(vtc_file)
-        PATH_SDM = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'func', itrun, 'topup', 'PhysioOut') 
+        PATH_SDM = os.path.join(run, 'PhysioOut') 
         sdm = glob.glob(os.path.join(PATH_SDM, '*_design_matrix.sdm'))[0]
 
         doc.add_study_and_dm(vtc_file, sdm)
-    doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, '{}_GLM_moothing_2vx_template.mdm'.format(su)))
+    doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, '{}_all_runs.mdm'.format(su)))
         
