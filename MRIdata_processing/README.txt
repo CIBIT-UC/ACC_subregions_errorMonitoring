@@ -20,7 +20,7 @@ BV - Python development
 11. normalize_mni.py (~20s/participant) - output: vmr (anatomical) file with MNI normalization.
 12. coregistration_BBR.py (~1min/run) - output: files needed for the vtc creation.
 13. create_vtc.py (~40s/run) - output: vtc file.
-14. smooth_vtc.py
+14. smooth_vtc.py (~15s/run) - output: vtc file following spatial smoothing (2 voxels).
 15. create_prt.py
 16. prepare_physio_data.py
 
@@ -44,6 +44,7 @@ BV - Python development
 
 BV
 23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
