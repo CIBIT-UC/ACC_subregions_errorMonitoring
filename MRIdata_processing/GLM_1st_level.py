@@ -40,5 +40,5 @@ for sub in data_dir:
         sdm = glob.glob(os.path.join(PATH_SDM, '*_design_matrix.sdm'))[0]
 
         doc.add_study_and_dm(vtc_file, sdm)
-    doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, '{}_all_runs.mdm'.format(su)))
+    doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, '{}_all_runs.mdm'.format(sub)))
         
