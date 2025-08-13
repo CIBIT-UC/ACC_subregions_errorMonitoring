@@ -95,7 +95,7 @@ for SUBJ in data_dir:
         
         events_dir = os.path.join(run_dir[nrun], 'EDA')
         
-        if ~os.path.isdir(events_dir):
+        if os.path.isdir(events_dir) is False:
             os.makedirs(events_dir)
 
         events.to_csv(os.path.join(events_dir,'events_05_6_all_conds.csv'), index=False)
@@ -167,12 +167,5 @@ for SUBJ in data_dir:
 
         bvbabel.sdm.write_sdm(output_file2, header_eda_t, data_eda_t) # Extract sdm with phasic EDA
 
-        concatenated_list = list(zip(np.full(len(downsampled_EDA_tonic), sub), np.full(len(downsampled_EDA_tonic), os.path.basename(run_dir[nrun])), list(downsampled_EDA_phasic), list(downsampled_EDA_tonic)))
 
-        df_run = pd.DataFrame(concatenated_list)
-
-        df_ind = pd.concat([df_ind, df_run], axis=0)
-
-    df_phasic_tonic = pd.concat([df_phasic_tonic, df_ind], axis=0)
-df_phasic_tonic.to_csv(os.path.join(path,'EDA_phasic_tonic.csv'), index=False)
 
