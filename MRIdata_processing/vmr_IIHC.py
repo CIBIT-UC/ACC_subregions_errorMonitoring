@@ -1,12 +1,18 @@
 import glob, os
 import math
 
-data_dir = 'F:\ACC_subregions\Data'
-SUBJ = ["P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]
+data_dir = glob.glob('F:/ACCsubregions_data/sub-*')
+data_dir.sort()
 
-for sub in SUBJ:
+for sub in data_dir:
+    sub_name = os.path.basename(sub)
+    print(sub_name)
     
-    vmr_file = glob.glob(os.path.join(data_dir,sub,'MRI','nifti','anat','vmr','*denoised.vmr'))[0]
+    nifti_file = glob.glob(os.path.join(sub,'anat','*_T1w.nii.gz'))[0]
+    bv.open_document(nifti_file)
+    
+    vmr_file = glob.glob(sub + '/derivatives/rawdata_bv/anat/*_T1w.vmr')[0]
+    
     print('Processing file: ', os.path.basename(vmr_file))
     docVMR = brainvoyager.open_document(vmr_file)
     
