@@ -4,12 +4,14 @@ import os
 import glob
 
 # =============================================================================
-STUDY_PATH = "F:\ACC_subregions\Data"
-SUBJ = ["P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]
+data_dir = glob.glob('F:/ACCsubregions_data/sub-*')
+data_dir.sort()
 
-for su in SUBJ:
+for sub in data_dir:
+    sub_name = os.path.basename(sub)
+    print(sub_name)
    
-    VMR = glob.glob(os.path.join(STUDY_PATH, su,'MRI','nifti','anat','vmr','*IIHC.vmr'))[0]
+    VMR = glob.glob(os.path.join(sub,'derivatives','rawdata_bv','anat','*IIHC.vmr'))[0]
     print(os.path.split(VMR)[1][:-4])
     doc_vmr = bv.open(VMR)
     
@@ -18,3 +20,4 @@ for su in SUBJ:
     doc_vmr_iso = bv.open(iso_vmr_file)
     
     doc_vmr_iso.normalize_to_mni_space()
+   
