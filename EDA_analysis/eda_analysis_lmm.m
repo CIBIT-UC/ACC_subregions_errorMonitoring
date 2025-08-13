@@ -2,6 +2,8 @@
 
 clc; clear all; close all;
 %% 
+data_dir = "F:\ACCsubregions_data\";
+%% 
 age = [0 33 29 29 26 26 27 21 18 21 27];
 gender = ["none" "m" "f" "f" "m" "m" "f" "f" "m" "m" "f"];
 
@@ -15,12 +17,12 @@ inst = [happy_green; happy_red; sad_green; sad_red];
 %% 
 idx = 1;
 ii=1;
-for s=2:11
+for s=2%:11
     
     if s < 10
-        sub = strcat('P0',num2str(s));
+        sub = strcat('sub-0',num2str(s));
     else
-        sub = strcat('P',num2str(s));
+        sub = strcat('sub-',num2str(s));
     end
     
     if s~=10
@@ -31,29 +33,30 @@ for s=2:11
     
     for r=1%runs
         
-        events = readtable(strcat('F:\ACC_subregions\Data\', sub, '\MRI\nifti\func\run', num2str(r), ...
-            '\physio_data\events_05_6_all_conds.csv'));
+        events = readtable(strcat(data_dir, sub, '\func\run-0', num2str(r), ...
+            '\EDA\events_05_6_all_conds.csv'));
         events_scr = events(find(events.EDA_SCR==1),:);
         events_scr = events_scr(find(events_scr.Condition~="Other"),:);
         
-        protocol = load(strcat("F:\ACC_subregions\Data\", sub, ...
-            "\protocol\protocol_R", mat2str(r), ".mat"));
-        protocol = protocol.prt_table;
+        protocol_dir = strcat(data_dir, sub, "\beh\");
+        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+        protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
+        protocol = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
         
         conditions = string(unique(events.Condition));
         
         if sum(contains(conditions, ["Correct","Error"]))
             run_cond = "Response";
             protocol = ...
-                protocol(protocol.Condition=="Error" | protocol.Condition=="Correct",:);
+                protocol(protocol.trial_type=="Error" | protocol.trial_type=="Correct",:);
         elseif sum(contains(conditions, ["Fdbck_corr","Fdbck_corr"]))
             run_cond = "Feedback";
             protocol = ...
-                protocol(protocol.Condition=="Fdbck_err" | protocol.Condition=="Fdbck_corr",:);
+                protocol(protocol.trial_type=="Fdbck_err" | protocol.trial_type=="Fdbck_corr",:);
         elseif sum(contains(conditions, ["Obs_corr","Obs_corr"]))
             run_cond = "Observation";
             protocol = ...
-                protocol(protocol.Condition=="Obs_err" | protocol.Condition=="Obs_corr",:);
+                protocol(protocol.trial_type=="Obs_err" | protocol.trial_type=="Obs_corr",:);
         end
         
         scr_freq{ii, 1} = sub;
@@ -84,20 +87,20 @@ for s=2:11
         
         for p=1:height(protocol)
             for i = 1:4
-                if ismember(protocol.Instruction(p),inst(i,:))
+                if ismember(protocol.stimulus_type(p),inst(i,:))
                     instruction_new(p) = inst_name(i);
                 end
             end
         end
         
-        protocol.Instruction_new = instruction_new;
+        protocol.stimulus_type_new = instruction_new;
         
         for e=1:height(events_scr)
             
             lmm{idx,1} = sub;
             lmm{idx,2} = r;
             lmm{idx,3} = run_cond;
-            lmm{idx,4} = protocol.Instruction_new(e);
+            lmm{idx,4} = protocol.stimulus_type_new(e);
 
             if string(events_scr.Condition(e)) == "Correct" || ...
                     string(events_scr.Condition(e)) == "Fdbck_corr" || ...
