@@ -2,7 +2,6 @@ import neurokit2 as nk
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-matplotlib.use('Qt5Agg')
 import json
 from bvbabel.prt import read_prt
 import os
@@ -10,11 +9,13 @@ import glob
 from scipy.signal import decimate
 import bvbabel
 import pandas as pd
+matplotlib.use('Qt5Agg')
 
-data_dir = glob.glob('F:/ACC_subregions/Data/P*')
+path = 'F:/ACCsubregions_data/'
+data_dir = glob.glob('F:/ACCsubregions_data/sub-*')
 data_dir.sort()
 
-sdm_ex = glob.glob(os.path.join(data_dir[1], 'MRI', 'nifti', 'func', 'run1', 'topup', 'PhysioOut', '*design_matrix.sdm'))[0]
+sdm_ex = glob.glob(os.path.join(data_dir[0], 'func', 'run-01', 'topup', 'PhysioOut', '*design_matrix.sdm'))[0]
 header, data = bvbabel.sdm.read_sdm(sdm_ex)
 
 EDA_tonic_df = pd.DataFrame()
@@ -26,7 +27,9 @@ for SUBJ in data_dir:
     sub = os.path.basename(SUBJ)
     print('Current participant: ', sub)
 
-    run_dir = glob.glob(os.path.join(SUBJ, 'MRI', 'nifti', 'func', 'run*'))
+    beh_dir = glob.glob(os.path.join(SUBJ, 'beh'))[0]
+    func_dir = glob.glob(os.path.join(SUBJ, 'func'))[0]
+    run_dir = glob.glob(os.path.join(func_dir, 'run*'))
     run_dir.sort()
 
     mean_EDA_tonic = []
@@ -34,22 +37,21 @@ for SUBJ in data_dir:
 
     df_ind = pd.DataFrame()
 
-    for run in run_dir[:-1]:
+    for nrun in range(0,len(run_dir)):
 
-        print('Current run: ', os.path.basename(run))
+        print('Current run: ', os.path.basename(run_dir[nrun]))
 
-        wdir = os.path.join(run, 'physio_data')
-
-        json_info = json.load(open(glob.glob(os.path.join(wdir, '*.json'))[0]))
-        signals = np.loadtxt(glob.glob(os.path.join(wdir, '*.tsv.gz'))[0])
+        json_info = json.load(open(glob.glob(os.path.join(func_dir, '*edaresp_physio.json'))[nrun]))
+        signals = np.loadtxt(glob.glob(os.path.join(func_dir, '*edaresp_physio.tsv.gz'))[nrun])
+        
         # cut signal between the first and the last trigger
         start = np.where(np.floor(signals[:,2])==1)[0][0]
         stop = np.where(np.floor(signals[:,2])==1)[0][-1]
 
         signals = signals[start:stop, :]
 
-        prt_file = 'protocol_R' + run[-1:] + '.prt'
-        hdr, prt_data = read_prt(os.path.join('F:/ACC_subregions/Data', sub, 'protocol', prt_file))
+        prt_file = glob.glob(os.path.join(beh_dir, '*.prt'))[nrun]
+        hdr, prt_data = read_prt(prt_file)
 
         # Process the raw EDA signal using Neurokit (with SparsEDA method)
 
@@ -90,7 +92,13 @@ for SUBJ in data_dir:
 
         # Extract events
         events = nk.eda_eventrelated(epochs)
-        events.to_csv(os.path.join(run, 'physio_data', 'events_05_6_all_conds.csv'), index=False)
+        
+        events_dir = os.path.join(run_dir[nrun], 'EDA')
+        
+        if ~os.path.isdir(events_dir):
+            os.makedirs(events_dir)
+
+        events.to_csv(os.path.join(events_dir,'events_05_6_all_conds.csv'), index=False)
 
         # Extract clean EDA and SCR features
         cleaned = processed_eda["EDA_Clean"]
@@ -107,10 +115,10 @@ for SUBJ in data_dir:
 
         fig, ax = plt.subplots()
         ax.plot(ids, processed_eda["EDA_Phasic"])
-        #plt.show()
+        plt.show()
 
-        output_file1 = os.path.join(run, 'physio_data', 'phasic_EDA_sparsEDA.sdm')
-        output_file2 = os.path.join(run, 'physio_data', 'tonic_EDA_sparsEDA.sdm')
+        output_file1 = os.path.join(events_dir, 'phasic_EDA_sparsEDA.sdm')
+        output_file2 = os.path.join(events_dir, 'tonic_EDA_sparsEDA.sdm')
 
         EDA_phasic = processed_eda["EDA_Phasic"]
 
@@ -121,7 +129,7 @@ for SUBJ in data_dir:
 
         fig, ax = plt.subplots()
         ax.plot(range(0,len(downsampled_EDA_phasic)), downsampled_EDA_phasic)
-        #plt.show()
+        plt.show()
         
         header_eda_p = header
         header_eda_p['NrOfPredictors'] = 1
@@ -149,7 +157,7 @@ for SUBJ in data_dir:
 
         fig, ax = plt.subplots()
         ax.plot(range(0, len(downsampled_EDA_tonic)), downsampled_EDA_tonic)
-        #plt.show()
+        plt.show()
 
         header_eda_t = header_eda_p
 
@@ -159,14 +167,12 @@ for SUBJ in data_dir:
 
         bvbabel.sdm.write_sdm(output_file2, header_eda_t, data_eda_t) # Extract sdm with phasic EDA
 
-        concatenated_list = list(zip(np.full(len(downsampled_EDA_tonic), sub), np.full(len(downsampled_EDA_tonic), os.path.basename(run)), list(downsampled_EDA_phasic), list(downsampled_EDA_tonic)))
+        concatenated_list = list(zip(np.full(len(downsampled_EDA_tonic), sub), np.full(len(downsampled_EDA_tonic), os.path.basename(run_dir[nrun])), list(downsampled_EDA_phasic), list(downsampled_EDA_tonic)))
 
         df_run = pd.DataFrame(concatenated_list)
 
         df_ind = pd.concat([df_ind, df_run], axis=0)
 
     df_phasic_tonic = pd.concat([df_phasic_tonic, df_ind], axis=0)
-df_phasic_tonic.to_csv('F:/ACC_subregions/Data/EDA_phasic_tonic.csv', index=False)
-
-
+df_phasic_tonic.to_csv(os.path.join(path,'EDA_phasic_tonic.csv'), index=False)
 
