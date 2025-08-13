@@ -8,35 +8,37 @@ import glob
 
 # =============================================================================
 
-STUDY_PATH = "F:/ACC_subregions/Data"
-SUBJ = ["P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]
+STUDY_PATH = "F:/ACCsubregions_data"
 
-PATH_GLM = os.path.join(STUDY_PATH, 'GLM','no_nordic')
+PATH_GLM = os.path.join(STUDY_PATH,'GLM')
 if not os.path.exists(PATH_GLM):
     os.mkdir(PATH_GLM)
 
-vmr_file = 'C:/Users/Camila Dias/Documents/BrainVoyager/MNITemplates/MNI_ICBM152_T1_NLIN_ASYM_09c_BRAIN.vmr'
+vmr_file = 'F:/ACCsubregions_data/MNI_ICBM152_T1_NLIN_ASYM_09c_BRAIN.vmr' # BV template
 doc = brainvoyager.open(vmr_file)
 doc.clear_multistudy_glm_definition()
 
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
+data_dir.sort()
+
 print('Creating .MDM')
 
-for su in SUBJ:
-    print('Working on {}'.format(su))
+for sub in data_dir:
+    sub_name = os.path.basename(sub)
+    print(sub_name)
     
-    if su == "P10":
-        RUNS = ["run1", "run2", "run3", "run4", "run5"]
-    else:
-        RUNS = ["run1", "run2", "run3", "run4", "run5", "run6"]
-    
-    for itrun in RUNS:
-        
-        print(itrun)
+    run_dir = glob.glob(os.path.join(sub,'func', 'run*'))
+    run_dir.sort()    
 
-        PATH_VTC = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'func', itrun, 'vtc')
-        PATH_SDM = os.path.join(STUDY_PATH, su, 'MRI', 'nifti', 'func', itrun, 'physio_data')
-        sdm = glob.glob(os.path.join(PATH_SDM, 'EDA_design_matrix.sdm'))[0]
+    for run in run_dir:
+        
+        run_name = os.path.basename(run)        
+        print(run_name)
+
+        PATH_VTC = os.path.join(run, 'vtc')
         vtc_file = glob.glob(os.path.join(PATH_VTC, '*2.00vx.vtc'))[0]
+        PATH_SDM = os.path.join(run, 'topup','PhysioOut') 
+        sdm = glob.glob(os.path.join(PATH_SDM, '*design_matrix.sdm'))[0]
         doc.add_study_and_dm(vtc_file, sdm)
         
-doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, 'GLM_smooth2vx.mdm'))
+doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, 'Allparticipants_allruns.mdm'))
