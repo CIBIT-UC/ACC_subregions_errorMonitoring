@@ -21,29 +21,24 @@ BV - Python development
 12. coregistration_BBR.py (~1min/run) - output: files needed for the vtc creation.
 13. create_vtc.py (~40s/run) - output: vtc file.
 14. smooth_vtc.py (~15s/run) - output: vtc file following spatial smoothing (2 voxels).
-15. create_prt.py (few seconds) - output: .prt file.
-16. prepare_physio_data.py
+15. create_prt.py (few seconds) - output: prt file.
+16. create_tsv_physio.py (ms/run) - output: tsv file needed for the next step (BatchProcessingPhysioFiles.py).
 
 Python
-17. SavePhysiologInBIDSfrom_readCMRRPhysio.py (physiocorr Python library)
+17. BatchProcessingPhysioFiles.py (physiocorr Python library)
 
 BV - Python development
-18. create_tsv_physio.py
-
-Python
-19. BatchProcessingPhysioFiles.py (physiocorr Python library)
-
-BV - Python development
-20. predictors_filtering.py
+18. predictors_filtering.py
 
 BV
-21. Create sdm: deconvolution, including nuisance regressors
+19. Create sdm: deconvolution, including nuisance regressors
 
 BV - Python development
-22. GLM_1st_level.py/GLM_2nd_level.py to create the mdm files
+20. GLM_1st_level.py/GLM_2nd_level.py to create the mdm files
 
 BV
-23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+21. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
