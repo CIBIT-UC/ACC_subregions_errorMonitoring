@@ -17,8 +17,8 @@ BV
 10. Verify vmr_IIHC and repeat brain extraction if needed
 
 BV - Python development
-11. normalize_mni.py (~20s/run) - output: vmr (anatomical) file with MNI normalization.
-12. coregistration_BBR.py
+11. normalize_mni.py (~20s/participant) - output: vmr (anatomical) file with MNI normalization.
+12. coregistration_BBR.py (~1min/run) - output:
 13. create_vtc.py
 14. smooth_vtc.py
 15. create_prt.py
@@ -44,6 +44,7 @@ BV - Python development
 
 BV
 23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
