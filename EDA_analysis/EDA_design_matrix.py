@@ -2,28 +2,28 @@ import bvbabel
 import glob
 import os
 
-data_dir = glob.glob('F:\ACC_subregions\Data\P*')
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 data_dir.sort()
 
-EDA_sdm_ex = 'F:\\ACC_subregions\\Data\\P02\\MRI\\nifti\\func\\run1\\physio_data\\EDA_design_matrix.sdm'
+EDA_sdm_ex = 'F:\\ACCsubregions_data\\sub-02\\func\\run-01\\EDA\\sub-02_run-01_EDA_design_matrix.sdm'
 header_EDA_ex, data_EDA_ex = bvbabel.sdm.read_sdm(EDA_sdm_ex)
 
 for sub in data_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
 
-    run_dir = glob.glob(os.path.join(sub,'MRI', 'nifti', 'func', 'run*'))
+    run_dir = glob.glob(os.path.join(sub,'func', 'run*'))
     run_dir.sort()
     
-    for run in run_dir[:-1]:
+    for run in run_dir:
         
         run_name = os.path.basename(run)
         print(run_name)
 
         # EDA phasic and tonic components
 
-        phasic_file = glob.glob(os.path.join(run, 'physio_data', 'phasic_EDA_sparsEDA.sdm'))[0]
-        tonic_file = glob.glob(os.path.join(run, 'physio_data', 'tonic_EDA_sparsEDA.sdm'))[0]
+        phasic_file = glob.glob(os.path.join(run, 'EDA', 'phasic_EDA_sparsEDA.sdm'))[0]
+        tonic_file = glob.glob(os.path.join(run, 'EDA', 'tonic_EDA_sparsEDA.sdm'))[0]
 
         header_phasic, data_phasic = bvbabel.sdm.read_sdm(phasic_file)
         header_tonic, data_tonic = bvbabel.sdm.read_sdm(tonic_file)
@@ -61,5 +61,5 @@ for sub in data_dir:
         data_EDA[-1] = data_constant
 
         # Save SDM
-        outname = os.path.join(run, 'physio_data') + '\\' + 'EDA_design_matrix.sdm.'
+        outname = os.path.join(run, 'EDA') + '\\' + '{}_{}_EDA_design_matrix.sdm'.format(sub_name,run_name)
         bvbabel.sdm.write_sdm(outname, header_EDA, data_EDA)
