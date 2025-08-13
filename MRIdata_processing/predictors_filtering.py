@@ -4,17 +4,17 @@ from scipy import signal
 import glob
 import shutil
 
-data_dir = glob.glob('F:\ACC_subregions\Data\P*')
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 data_dir.sort()
 
 for sub in data_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
 
-    run_dir = glob.glob(os.path.join(sub,'MRI', 'nifti', 'func', 'run*'))
+    run_dir = glob.glob(os.path.join(sub,'func', 'run*'))
     run_dir.sort()
     
-    for run in run_dir[:-1]:
+    for run in run_dir:
         
         run_name = os.path.basename(run)
         print(run_name)
