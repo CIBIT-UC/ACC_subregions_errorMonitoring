@@ -36,8 +36,8 @@ for sub in data_dir:
 
         PATH_VTC = os.path.join(run, 'vtc')
         vtc_file = glob.glob(os.path.join(PATH_VTC, '*2.00vx.vtc'))[0]
-        PATH_SDM = os.path.join(run, 'PhysioOut') 
-        sdm = glob.glob(os.path.join(PATH_SDM, '*_design_matrix.sdm'))[0]
+        PATH_SDM = os.path.join(run, 'topup','PhysioOut') 
+        sdm = glob.glob(os.path.join(PATH_SDM, '*design_matrix.sdm'))[0]
 
         doc.add_study_and_dm(vtc_file, sdm)
     doc.save_multistudy_glm_definition_file(os.path.join(PATH_GLM, '{}_all_runs.mdm'.format(sub)))
