@@ -5,24 +5,24 @@ import bvbabel
 import pandas as pd
 import numpy as np
 
-data_dir = glob.glob('F:\ACC_subregions\Data\P*')
+data_dir = glob.glob('F:\ACCsubregions_data\sub-*')
 data_dir.sort()
 
 for sub in data_dir:
     sub_name = os.path.basename(sub)
     print(sub_name)
     
-    prt_dir = glob.glob(os.path.join(sub,'protocol', '*.csv'))
+    prt_dir = glob.glob(os.path.join(sub,'beh','*.tsv'))
     prt_dir.sort()
     
     for file_prt in prt_dir:
         
-        protocol = pd.read_csv(file_prt)
+        protocol = pd.read_csv(file_prt, sep="\t")
         
         conditions = ["Instruction", "Correct", "Error", "Correct_f", "Error_f", "Fdbck_corr", "Fdbck_err", "Obs_corr", "Obs_err", "Change_rule", "Catch_trial", "Baseline"]
         n_conds = len(conditions)
         
-        conds = protocol.Condition.unique()
+        conds = protocol.trial_type.unique()
 
         data = [dict.fromkeys(["NameOfCondition", "NrOfOccurances", "Time start", "Time stop", "Color"],[]) for cond in range(n_conds)]
 
@@ -32,15 +32,15 @@ for sub in data_dir:
             
             if conditions[cond] in conds:
     
-                protocol_cond = protocol.loc[protocol['Condition']==conditions[cond]]
+                protocol_cond = protocol.loc[protocol['trial_type']==conditions[cond]]
                 
                 data[cond]["NrOfOccurances"] = len(protocol_cond)
-                data[cond]["Time start"] = np.asarray(round(protocol_cond['Onset_time']), dtype=int)
+                data[cond]["Time start"] = np.asarray(round(protocol_cond['onset']), dtype=int)
                     
                 if conditions[cond] == "Baseline" or conditions[cond] == "Catch_trial" or conditions[cond] == "Change_rule":
-                    data[cond]["Time stop"] = np.asarray(round(protocol_cond['Onset_time']+protocol_cond['Duration']-1), dtype=int)
+                    data[cond]["Time stop"] = np.asarray(round(protocol_cond['onset']+protocol_cond['duration']-1), dtype=int)
                 else:
-                    data[cond]["Time stop"] = np.asarray(round(protocol_cond['Onset_time']), dtype=int)
+                    data[cond]["Time stop"] = np.asarray(round(protocol_cond['onset']), dtype=int)
                     
             else:
                 
