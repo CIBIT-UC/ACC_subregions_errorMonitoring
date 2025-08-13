@@ -34,10 +34,11 @@ BV
 19. Create sdm: deconvolution, including nuisance regressors
 
 BV - Python development
-20. GLM_1st_level.py/GLM_2nd_level.py to create the mdm files
+20. GLM_1st_level.py/GLM_2nd_level.py (few seconds) - output: mdm file (to run GLM).
 
 BV
 21. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
