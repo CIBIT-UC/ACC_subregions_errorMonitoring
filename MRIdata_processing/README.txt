@@ -11,13 +11,13 @@ Matlab (FSL)
 BV - Python development
 7. nii2fmr.py (~1min/run) - output: fmr file with the topup correction.
 8.temporal_filtering.py (~30s/run) - output: fmr file with filtered data.
-9. vmr_IIHC.py
+9. vmr_IIHC.py (~30s/run) - output: vmr (anatomical) file following intensity inhomogeneities correction and brain extraction.
 
 BV
 10. Verify vmr_IIHC and repeat brain extraction if needed
 
 BV - Python development
-11. normalize_mni.py
+11. normalize_mni.py (~20s/run) - output: vmr (anatomical) file with MNI normalization.
 12. coregistration_BBR.py
 13. create_vtc.py
 14. smooth_vtc.py
@@ -44,6 +44,7 @@ BV - Python development
 
 BV
 23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
