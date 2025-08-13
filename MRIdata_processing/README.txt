@@ -5,50 +5,46 @@ BV - Python development
 4. create_input_topup.py (few sec/run) - output: nifti files needed for topup.
 
 Matlab (FSL)
-5. compute_topup.m
-6. aplly_topup.m
+5. compute_topup.m (~2h/run) - output: files needed for apply_topup.
+6. aplly_topup.m (~6min/run) - output: nifti file with the topup correction.
 
 BV - Python development
-7. nii2fmr.py
+7. nii2fmr.py (~1min/run) - output: fmr file with the topup correction.
 8.temporal_filtering.py
+9. vmr_IIHC.py
 
 BV
-9. MP2Rage Background Denoising 
+10. Verify vmr_IIHC and repeat brain extraction if needed
 
 BV - Python development
-10. vmr_IIHC.py
-
-BV
-11. Verify vmr_IIHC and repeat brain extraction if needed
-
-BV - Python development
-12. normalize_mni.py
-13. coregistration_BBR.py
-14. create_vtc.py
-15. smooth_vtc.py
-16. create_prt.py
-17. prepare_physio_data.py
+11. normalize_mni.py
+12. coregistration_BBR.py
+13. create_vtc.py
+14. smooth_vtc.py
+15. create_prt.py
+16. prepare_physio_data.py
 
 Python
-18. SavePhysiologInBIDSfrom_readCMRRPhysio.py (physiocorr Python library)
+17. SavePhysiologInBIDSfrom_readCMRRPhysio.py (physiocorr Python library)
 
 BV - Python development
-19. create_tsv_physio.py
+18. create_tsv_physio.py
 
 Python
-20. BatchProcessingPhysioFiles.py (physiocorr Python library)
+19. BatchProcessingPhysioFiles.py (physiocorr Python library)
 
 BV - Python development
-21. predictors_filtering.py
+20. predictors_filtering.py
 
 BV
-22. Create sdm: deconvolution, including nuisance regressors
+21. Create sdm: deconvolution, including nuisance regressors
 
 BV - Python development
-23. GLM_1st_level.py/GLM_2nd_level.py to create the mdm files
+22. GLM_1st_level.py/GLM_2nd_level.py to create the mdm files
 
 BV
-24. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+23. Run GLM - 1st level: separate study predictors; 2nd level: RFX GLM, separate subject predictors; both: correct serial corr., z-transform, options - enable mask restriction
+
 
 
 
