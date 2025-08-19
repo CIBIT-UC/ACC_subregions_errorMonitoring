@@ -8,7 +8,7 @@
 - EDA_analysis: code for running the EDA analysis. **Requirements**: Python 3.10, BV V22.4, SPSS V27, [bvbabel](https://github.com/ofgulban/bvbabel), [neurokit2](https://neuropsychology.github.io/NeuroKit/), [matplotlib](https://matplotlib.org/), [numpy](https://numpy.org/), [bvbabel](https://github.com/ofgulban/bvbabel), [scipy](https://scipy.org/), [pandas](https://pandas.pydata.org/).
 
 # Installation
-- Download and unzip the code;
+- Download (few seconds) and unzip the code;
 - Follow the instructions of each folder (README.txt).
 
 # Data
