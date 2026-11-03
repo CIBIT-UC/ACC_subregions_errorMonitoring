@@ -65,7 +65,7 @@ for i = 1:size(data,1)
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod = struct('name', {}, 'param', {}, 'poly', {});
                     matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth = 1;
                 end
-                other_cond = ["Instruction"];
+                other_cond = ["Instruction", "Change_rule"];
             elseif string(protocol_table.trial_type(t)) == "Fdbck_corr" || string(protocol_table.trial_type(t)) == "Fdbck_err"
                 c=c+1;
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name = strcat('resp_idx_',num2str(t));
@@ -76,7 +76,7 @@ for i = 1:size(data,1)
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod = struct('name', {}, 'param', {}, 'poly', {});
                 matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth = 1;
                 
-                other_cond = ["Instruction", "Correct_f", "Error_f", "Wrong_fdbck"];
+                other_cond = ["Instruction", "Change_rule", "Correct_f", "Error_f", "Wrong_fdbck"];
             end
         end
         
