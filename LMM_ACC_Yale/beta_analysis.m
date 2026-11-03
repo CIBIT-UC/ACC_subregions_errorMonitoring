@@ -83,10 +83,14 @@ for i = 1:size(data,1)
             for t = trials
                 
                 cond_name = char(SPM.xX.name(t));
-                if length(str2num(cond_name(16:17))) == 0
-                    ntrial = str2num(cond_name(16));
+                if length(str2num(cond_name(16:18))) == 0
+                    if length(str2num(cond_name(16:17))) == 0
+                        ntrial = str2num(cond_name(16));
+                    else
+                        ntrial = str2num(cond_name(16:17));
+                    end
                 else
-                    ntrial = str2num(cond_name(16:17));
+                    ntrial = str2num(cond_name(16:18));
                 end
                 
                 if ((sum(strcmp(unique(string(protocol.trial_type)), 'Fdbck_corr')) == 0 ...
