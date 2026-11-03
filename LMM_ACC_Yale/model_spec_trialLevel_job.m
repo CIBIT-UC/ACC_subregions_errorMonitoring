@@ -6,6 +6,12 @@ for i = 1:size(data,1)
     
     fprintf(data(i).name);
     data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
+
+    if data_func(end).name == "run_PA"
+        runs = [1:size(data_func,1)-1];
+    else
+        runs = [1:size(data_func,1)];
+    end
     
     for j = runs
     
@@ -39,13 +45,14 @@ for i = 1:size(data,1)
         end
 
         protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
-        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(j),"_events.tsv")));
         protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
         protocol_table = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
         
         matlabbatch{ind}.spm.stats.fmri_spec.sess.scans = scans;
         
         c=0;
+        other_cond = [];
         for t=1:height(protocol_table)
             if sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_corr')) == 0 && sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_err')) == 0
                 if string(protocol_table.trial_type(t)) == "Correct" || string(protocol_table.trial_type(t)) == "Error" || ...
