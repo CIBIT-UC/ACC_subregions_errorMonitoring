@@ -9,7 +9,7 @@ for i = 1:size(data,1)
     
     for j = runs
         
-        spm_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial/'];
+        spm_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial_mask05/'];
 
         if exist([spm_folder, '/SPM.mat'])
             
