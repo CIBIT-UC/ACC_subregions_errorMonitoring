@@ -1,6 +1,6 @@
 LMM_ACC_Yale_Feedback
-1. Change data in model_spec_trialLevel_fdb_job.m (matlab)
-2. Change data in model_est_trialLevel_fdb_job.m (matlab)
-3. Change data and vois_dir in beta_analysis_fdb.m (matlab)
-4. Run main_fdb.m (matlab, estimated time: 1-2 min/run) - Outputs: SPM files and mixed_model_acc_subregions_fdb.xlsx
-5. Run ACC_subregions_Yale_feedback_stats.sps (SPSS)
+1. Change data directory in model_spec_trialLevel_fdb_job.m (matlab)
+2. Change data directory in model_est_trialLevel_fdb_job.m (matlab)
+3. Change data directory and vois_dir in beta_analysis_fdb.m (matlab)
+4. Run main_fdb.m (matlab, estimated time: 1-2 min/run) - Outputs: SPM files and mixed_model_acc_subregions_errF_pernet_tsnr20.xlsx
+5. Change data directory and run ACC_subregions_LMM_feedback.R (R)
