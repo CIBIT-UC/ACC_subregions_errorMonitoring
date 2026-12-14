@@ -1,162 +1,238 @@
+%% beta_analysis.m
+% - PSC (Pernet): sc = beta * SF / constant * 100
+% - Voxel selection: tSNR >= tsnr_min and min voxel number per subregion and run;
+% Requirements: SPM12.
+
 clear all; clc
-%% 
 
-data = dir('F:/ACCsubregions_data/sub-*'); 
-vois_dir = 'F:/ACCsubregions_data/ROIs/Atlas/';
+%% ===== CONFIGURATION =====
+root      = 'F:/ACCsubregions_data/';
+vois_dir  = 'F:/ACCsubregions_data/ROIs/Atlas/';
+glm_name  = 'GLM_trial_mask05';
+tag       = 'pernet_mask05_tsnr20';                        % output file suffix
+tsnr_dir  = fullfile(root, 'tsnrMaps_output', 'tsnr');   % mapas tSNR (nao dependem do GLM)
+tsnr_min  = 20;     % -Inf = no criteria
+min_vox   = 10;     % min voxel number per subregion and run
+sub_idx   = [];     % [] = all;
 
-% Yale Atlas
-CG_A_voi = [vois_dir, 'Yale/ACC/CG_A.nii'];
-CG_B_voi = [vois_dir, 'Yale/ACC/CG_B.nii'];
-CG_C_voi = [vois_dir, 'Yale/ACC/CG_C.nii'];
-CG_D_voi = [vois_dir, 'Yale/ACC/CG_D.nii'];
-CG_E_voi = [vois_dir, 'Yale/ACC/CG_E.nii'];
-CG_F_voi = [vois_dir, 'Yale/ACC/CG_F.nii'];
-CG_G_voi = [vois_dir, 'Yale/ACC/CG_G.nii'];
-CG_H_voi = [vois_dir, 'Yale/ACC/CG_H.nii'];
-CG_I_voi = [vois_dir, 'Yale/ACC/CG_I.nii'];
-CG_J_voi = [vois_dir, 'Yale/ACC/CG_J.nii'];
+if ~exist(tsnr_dir, 'dir'), mkdir(tsnr_dir); end
+data = dir(fullfile(root, 'P*'));
+data = data([data.isdir]);
+if isempty(sub_idx), sub_idx = 1:numel(data); end
 
+%% Yale atlas
 vois_names = ["CG_A" "CG_B" "CG_C" "CG_D" "CG_E" "CG_F" "CG_G" "CG_H" "CG_I" "CG_J"];
-vois = [CG_A_voi; CG_B_voi; CG_C_voi; CG_D_voi; CG_E_voi; CG_F_voi; CG_G_voi; ...
-    CG_H_voi; CG_I_voi; CG_J_voi];
+nV = numel(vois_names);
+vois = arrayfun(@(n) fullfile(vois_dir, 'Yale', 'ACC', [char(n) '.nii']), ...
+    vois_names, 'UniformOutput', false);
 
-happy_green = [1,2,5,6];
-happy_red = [9,10,13,14];
-sad_green = [3,4,7,8];
-sad_red = [11,12,15,16];
+roi_xyz = cell(1, nV);   % voxel coordinates
+for v = 1:nV
+    Vr = spm_vol(vois{v});
+    Yr = spm_read_vols(Vr);
+    [i1, i2, i3] = ind2sub(size(Yr), find(Yr > 0));
+    roi_xyz{v} = Vr.mat * [i1(:)'; i2(:)'; i3(:)'; ones(1, numel(i1))];
+end
+
+progreen = [1,2,5,6];
+prored = [9,10,13,14];
+antigreen = [3,4,7,8];
+antired = [11,12,15,16];
 
 age = [33 29 29 26 26 27 21 18 21 27];
 gender = ["m" "f" "f" "m" "m" "f" "f" "m" "m" "f"];
+assert(numel(data) == numel(age), 'Number of participants != Number of ages');
 
 mixed_model = {};
-idx = 1;
-%% 
+Excl = {};                                   % Excluded run x parcel
+SF_cache = containers.Map('KeyType', 'double', 'ValueType', 'double');
 
-for i = 1:size(data,1)
-    
-    fprintf(data(i).name);
-    data_func = dir([data(i).folder, '/', data(i).name, '/func/run*']);
-    
+%% Main cycle
+for i = sub_idx
+
+    fprintf('%s\n', data(i).name);
+    data_func = dir([data(i).folder, '/', data(i).name, '/nifti/func/run*']);
+
+    if data_func(end).name == "run_PA"
+        runs = [1:size(data_func,1)-1];
+    else
+        runs = [1:size(data_func,1)];
+    end
+
     for j = runs
-        
-        disp (data_func(j).name);
-        
-        spm_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial'];
-        
-        if exist(strcat(spm_folder, '/SPM.mat'))
-            
-            % Load SPM file
-            SPM = load(strcat(spm_folder, '/SPM.mat'));
-            SPM = SPM.SPM;
-            
-            % Load protocol
-            protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
-            protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
-            protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
-            protocol = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
-            
-            trials = find(contains(SPM.xX.name, "resp_idx_"));
-            
-            if length(SPM.xX.name) < 100
-                beta_file_base = [spm_folder, '/beta_00', ...
-                    num2str(length(SPM.xX.name)), '.nii'];
-            else
-                beta_file_base = [spm_folder, '/beta_0', ...
-                    num2str(length(SPM.xX.name)), '.nii'];
+
+        disp(data_func(j).name);
+        spm_folder = [data_func(j).folder, '/', data_func(j).name, '/', glm_name];
+
+        if ~exist(strcat(spm_folder, '/SPM.mat'), 'file')
+            warning('Sem SPM.mat: %s %s', data(i).name, data_func(j).name); continue
+        end
+
+        % Load SPM file
+        SPM = load(strcat(spm_folder, '/SPM.mat'));
+        SPM = SPM.SPM;
+
+        % Load protocol 
+        protocol = load([data(i).folder, '/', data(i).name, '/protocol/protocol_R', ...
+            data_func(j).name(4:end), '.mat']);
+        protocol = protocol.prt_table;
+
+        protocol_dir = strcat(data(i).folder, '/', data(i).name,"/beh/");
+        protocol_file = dir(fullfile(protocol_dir, strcat("*run-0",num2str(r),"_events.tsv")));
+        protocol_filename = strcat(protocol_file.folder,"\",protocol_file.name);
+        protocol = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
+
+        trials  = find(contains(SPM.xX.name, "resp_idx_"));
+        names_U = cellfun(@(c) c{1}, {SPM.Sess(1).U.name}, 'UniformOutput', false);
+
+        % Constant (Last column)
+        nB = numel(SPM.xX.name);
+        assert(contains(SPM.xX.name{nB}, 'constant'), 'Constant is not in last column');
+        beta_file_base = fullfile(spm_folder, sprintf('beta_%04d.nii', nB));
+
+        % tSNR (preprocessed data; computed once per run)
+        func_file = fullfile(data_func(j).folder, data_func(j).name, ...
+            [data(i).name '_' data_func(j).name '_noNV_SCCTBL_3DMCTS_topup_THP0_bvbabel.nii']);
+        tsnr_file = fullfile(tsnr_dir, [data(i).name '_' data_func(j).name '_tsnr.nii']);
+        if ~exist(tsnr_file, 'file'), compute_tsnr(func_file, tsnr_file); end
+
+        Vb    = spm_vol(beta_file_base);
+        const = spm_read_vols(Vb);
+        ts    = spm_read_vols(spm_vol(tsnr_file));
+        assert(isequal(size(const), size(ts)), 'Grelhas diferentes: %s %s', ...
+            data(i).name, data_func(j).name);
+
+        % Voxel selection
+        lin = cell(1, nV);  selv = cell(1, nV);
+        vois_base = nan(1, nV);  n_used = zeros(1, nV);  excl = false(1, nV);
+        for v = 1:nV
+            lin{v} = roi_to_linear(roi_xyz{v}, Vb);
+            cv = const(lin{v});  tv = ts(lin{v});
+            sel = isfinite(cv) & isfinite(tv) & (tv >= tsnr_min);
+            selv{v} = sel;  n_used(v) = sum(sel);
+            excl(v) = n_used(v) < min_vox;
+            if ~excl(v), vois_base(v) = mean(cv(sel)); end
+            if excl(v)
+                Excl(end+1,:) = {data(i).name, data_func(j).name, vois_names(v), n_used(v)}; %#ok<SAGROW>
             end
-                        
-            % Yale Atlas
-            CG_A_base = mean(spm_summarise(beta_file_base, CG_A_voi));
-            CG_B_base = mean(spm_summarise(beta_file_base, CG_B_voi));
-            CG_C_base = mean(spm_summarise(beta_file_base, CG_C_voi));
-            CG_D_base = mean(spm_summarise(beta_file_base, CG_D_voi));
-            CG_E_base = mean(spm_summarise(beta_file_base, CG_E_voi));
-            CG_F_base = mean(spm_summarise(beta_file_base, CG_F_voi));
-            CG_G_base = mean(spm_summarise(beta_file_base, CG_G_voi));
-            CG_H_base = mean(spm_summarise(beta_file_base, CG_H_voi));
-            CG_I_base = mean(spm_summarise(beta_file_base, CG_I_voi));
-            CG_J_base = mean(spm_summarise(beta_file_base, CG_J_voi));
-            
-            vois_base = [CG_A_base CG_B_base CG_C_base CG_D_base CG_E_base ...
-                CG_F_base CG_G_base CG_H_base CG_I_base CG_J_base];
+        end
 
-            for t = trials
-                
-                cond_name = char(SPM.xX.name(t));
-                if length(str2num(cond_name(16:18))) == 0
-                    if length(str2num(cond_name(16:17))) == 0
-                        ntrial = str2num(cond_name(16));
-                    else
-                        ntrial = str2num(cond_name(16:17));
-                    end
+        for t = trials
+
+            % Trial index, regexp
+            cond_name = char(SPM.xX.name(t));
+            tok = regexp(cond_name, 'resp_idx_(\d+)\*', 'tokens', 'once');
+            assert(~isempty(tok), 'Nome inesperado: %s', cond_name);
+            ntrial = str2double(tok{1});
+
+            % Check: regressor onset matches the protocol timeline onset
+            u = find(strcmp(names_U, sprintf('resp_idx_%d', ntrial)));
+            assert(numel(u) == 1 && abs(SPM.Sess(1).U(u).ons(1) - protocol.Onset_time(ntrial)) < 1e-3, ...
+                'Onset nao coincide: %s %s trial %d', data(i).name, data_func(j).name, ntrial);
+
+            [performance, condition, ok] = classify_event(protocol.Condition(ntrial));
+            if ~ok
+                error('Trial %d (%s %s) com tipo nao elegivel: %s', ntrial, ...
+                    data(i).name, data_func(j).name, string(protocol.Condition(ntrial)));
+            end
+
+            stim = protocol{ntrial,4};
+            if     ismember(stim, progreen),  inst = "Pro_green";
+            elseif ismember(stim, prored),    inst = "Pro_red";
+            elseif ismember(stim, antigreen), inst = "Anti_green";
+            elseif ismember(stim, antired),   inst = "Anti_red";
+            else,  error('Instrucao %d desconhecida', stim);
+            end
+
+            % Pernet scaling factor (reference trial peak, normalized by duration)
+            d = protocol.Duration(ntrial);
+            if ~isKey(SF_cache, d)
+                SF_cache(d) = max(conv(ref_event(d, SPM.xBF.dt), SPM.xBF.bf(:,1)));
+            end
+            SF = SF_cache(d);
+
+            beta_file = fullfile(spm_folder, sprintf('beta_%04d.nii', t));
+            bt = spm_read_vols(spm_vol(beta_file));
+
+            for v = 1:nV
+                if excl(v)
+                    beta = NaN;
                 else
-                    ntrial = str2num(cond_name(16:18));
+                    vals = bt(lin{v});
+                    beta = mean(vals(selv{v}), 'omitnan');
                 end
-                
-                if ((sum(strcmp(unique(string(protocol.trial_type)), 'Fdbck_corr')) == 0 ...
-                        && sum(strcmp(unique(string(protocol.trial_type)), 'Fdbck_err')) == 0) && ...
-                        (protocol{ntrial,3} == "Correct" || protocol{ntrial,3} == "Error" || ...
-                            protocol{ntrial,3} == "Obs_corr" || protocol{ntrial,3} == "Obs_err")) || ...
-                            protocol{ntrial,3} == "Fdbck_corr" || protocol{ntrial,3} == "Fdbck_err"
-
-                    if sum(ismember(happy_green, protocol{ntrial,4})) == 1
-                        inst = "Happy_green";        % Instruction
-                    elseif sum(ismember(happy_red, protocol{ntrial,4})) == 1
-                        inst = "Happy_red";        
-                    elseif sum(ismember(sad_green, protocol{ntrial,4})) == 1
-                        inst = "Sad_green";        
-                    elseif sum(ismember(sad_red, protocol{ntrial,4})) == 1
-                        inst = "Sad_red";        
-                    end
-                    
-                    if protocol{ntrial,3} == "Correct" || protocol{ntrial,3} == "Obs_corr" || ...
-                            protocol{ntrial,3} == "Fdbck_corr"
-                        performance = "Correct";
-                    else
-                        performance = "Error";
-                    end
-                    
-                    if protocol{ntrial,3} == "Obs_corr" || protocol{ntrial,3} == "Obs_err"
-                        condition = "Observation";
-                    elseif protocol{ntrial,3} == "Fdbck_corr" || protocol{ntrial,3} == "Fdbck_err"
-                        condition = "Feedback";
-                    else
-                        condition = "Response";
-                    end
-
-                    if t<10
-                        beta_file = [spm_folder, '/beta_000', num2str(t), '.nii'];
-                    else
-                        beta_file = [spm_folder, '/beta_00', num2str(t), '.nii'];
-                    end
-                end
-                
-                for v = 1:length(vois(:,1))
-
-                    mixed_model{idx,1} = data(i).name;        % Participant
-                    mixed_model{idx,2} = j;                   % Run
-                    mixed_model{idx,3} = inst;                % Instruction (Happy green, happy red, sad green, sad red)
-                    mixed_model{idx,4} = performance;         % Performance (correct or error)
-                    mixed_model{idx,5} = condition;           % Condition (Observation, feedback, response)
-                    mixed_model{idx,6} = vois_names(v);       % VOI
-
-                    beta = mean(spm_summarise(beta_file, vois(v,:)));
-                    mixed_model{idx,7} = beta/vois_base(v)*100; % Signal change
-                    
-                    mixed_model{idx,8} = age(i);
-                    mixed_model{idx,9} = gender(i);
-
-                    idx = idx+1;
-                end
+                mixed_model(end+1,:) = {data(i).name, j, inst, performance, condition, ...
+                    vois_names(v), beta*SF/vois_base(v)*100, age(i), gender(i), ...
+                    beta/vois_base(v)*100, SF, n_used(v)}; %#ok<SAGROW>
             end
         end
     end
 end
 
 %% Create and save table
-
 mixed_model_table = cell2table(mixed_model, 'VariableNames', ...
-    {'Participant'; 'Run'; 'Instruction'; 'Performance'; 'Condition'; 'VOI'; 'sc'; 'age'; 'gender'});
+    {'Participant'; 'Run'; 'Instruction'; 'Performance'; 'Condition'; 'VOI'; 'sc'; ...
+     'age'; 'gender'; 'sc_old'; 'SF'; 'n_vox_used'});
+
+fprintf('\nRows with sc NaN: %d de %d\n', sum(isnan(mixed_model_table.sc)), height(mixed_model_table));
+fprintf('Excluded run x subregion (tsnr_min=%g, min_vox=%d): %d\n', tsnr_min, min_vox, size(Excl,1));
+if ~isempty(Excl)
+    disp(cell2table(Excl, 'VariableNames', {'Participant','Run','VOI','n_used'}))
+end
 
 writetable(mixed_model_table, ...
-    '/DATAPOOL/ERRORMONITORING/ACC_subregions_BV_noNordic/mixed_model_acc_subregions.xlsx');
+    fullfile(root, ['mixed_model_acc_subregions_' tag '.xlsx']));
+
+%% ---------- Local functions ----------
+function [perf, cond, ok] = classify_event(ctype)
+ok = true;
+switch string(ctype)
+    case "Correct",    perf = "Correct"; cond = "Response";
+    case "Error",      perf = "Error";   cond = "Response";
+    case "Obs_corr",   perf = "Correct"; cond = "Observation";
+    case "Obs_err",    perf = "Error";   cond = "Observation";
+    case "Fdbck_corr", perf = "Correct"; cond = "Feedback";
+    case "Fdbck_err",  perf = "Error";   cond = "Feedback";
+    otherwise,         perf = "";        cond = "";  ok = false;
+end
+end
+
+function ev = ref_event(d, dt)
+% Reference event in microtime, using the SPM convention validated by the test:
+%  duration 0: impulse with amplitude 1/dt; duration > 0: boxcar spanning
+%  round(d/dt)+1 bins, with amplitude 1.
+if d == 0
+    ev = 1/dt;
+else
+    ev = ones(round(d/dt) + 1, 1);
+end
+end
+
+function lin = roi_to_linear(xyz_h, Vref)
+ijk = Vref.mat \ xyz_h;
+ijk = round(ijk(1:3,:));
+ok  = all(ijk >= 1, 1) & ijk(1,:) <= Vref.dim(1) & ijk(2,:) <= Vref.dim(2) & ijk(3,:) <= Vref.dim(3);
+lin = sub2ind(Vref.dim, ijk(1,ok), ijk(2,ok), ijk(3,ok));
+lin = lin(:);
+end
+
+function compute_tsnr(func_file, out_file)
+V = spm_vol(func_file);
+n = numel(V);
+s  = zeros(V(1).dim);
+ss = zeros(V(1).dim);
+for k = 1:n
+    y = spm_read_vols(V(k));
+    s  = s + y;
+    ss = ss + y.^2;
+end
+mu = s / n;
+sd = sqrt(max((ss - s.^2 / n) / (n - 1), 0));
+tsnr = mu ./ sd;
+tsnr(~isfinite(tsnr)) = NaN;
+Vo = V(1);
+Vo.fname = out_file; Vo.dt = [16 0]; Vo.pinfo = [1;0;0]; Vo.n = [1 1];
+Vo.descrip = 'tSNR (mean/SD over time)';
+if isfield(Vo, 'private'), Vo = rmfield(Vo, 'private'); end
+spm_write_vol(Vo, tsnr);
+end
