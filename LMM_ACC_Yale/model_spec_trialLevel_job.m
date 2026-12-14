@@ -15,7 +15,7 @@ for i = 1:size(data,1)
     
     for j = runs
     
-        dir_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial'];  
+        dir_folder = [data_func(j).folder, '/', data_func(j).name, '/GLM_trial_mask05'];  
 
         if ~exist(dir_folder)
             mkdir(dir_folder)
@@ -28,7 +28,7 @@ for i = 1:size(data,1)
         matlabbatch{ind}.spm.stats.fmri_spec.timing.units = 'secs'; 
         matlabbatch{ind}.spm.stats.fmri_spec.timing.RT = 1;
         matlabbatch{ind}.spm.stats.fmri_spec.timing.fmri_t = 16; 
-        matlabbatch{ind}.spm.stats.fmri_spec.timing.fmri_t0 = 8; 
+        matlabbatch{ind}.spm.stats.fmri_spec.timing.fmri_t0 = 1; 
 
         images = spm_vol([data_func(j).folder, '/', data_func(j).name, '/', ...
             data(i).name, '_', data_func(j).name, '_SCCTBL_3DMCTS_topup_THP0_bvbabel.nii']); % Without smoothing
@@ -50,47 +50,44 @@ for i = 1:size(data,1)
         protocol_table = readtable(protocol_filename, 'FileType', 'text', 'Delimiter', '\t');
         
         matlabbatch{ind}.spm.stats.fmri_spec.sess.scans = scans;
-        
-        c=0;
-        other_cond = [];
-        for t=1:height(protocol_table)
-            if sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_corr')) == 0 && sum(strcmp(unique(string(protocol_table.trial_type)), 'Fdbck_err')) == 0
-                if string(protocol_table.trial_type(t)) == "Correct" || string(protocol_table.trial_type(t)) == "Error" || ...
-                        string(protocol_table.trial_type(t)) == "Obs_corr" || string(protocol_table.trial_type(t)) == "Obs_err"
-                    c=c+1;
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name = strcat('resp_idx_',num2str(t));
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).onset = protocol_table.onset(t);               
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.duration(t);     
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).tmod = 0;
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod = struct('name', {}, 'param', {}, 'poly', {});
-                    matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth = 1;
-                end
-                other_cond = ["Instruction", "Change_rule"];
-            elseif string(protocol_table.trial_type(t)) == "Fdbck_corr" || string(protocol_table.trial_type(t)) == "Fdbck_err"
-                c=c+1;
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name = strcat('resp_idx_',num2str(t));
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).onset = ...
-                        protocol_table.onset(t);               
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.duration(t);     
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).tmod = 0;
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod = struct('name', {}, 'param', {}, 'poly', {});
-                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth = 1;
-                
-                other_cond = ["Instruction", "Change_rule", "Correct_f", "Error_f", "Wrong_fdbck"];
+
+        types    = string(protocol_table.Condition);   
+        is_fdbck = any(types == "Fdbck_corr") || any(types == "Fdbck_err");
+        is_obs = any(types == "Obs_corr") || any(types == "Obs_err");
+        if is_fdbck
+            trial_types = ["Fdbck_corr" "Fdbck_err"];
+            other_cond  = ["Instruction" "Change_rule" "Correct_f" "Error_f" "Wrong_fdbck"];
+        elseif is_obs
+            trial_types = ["Obs_corr" "Obs_err"];
+            other_cond  = ["Instruction" "Change_rule" "Catch_trial"];
+        else
+           trial_types = ["Correct" "Error"];
+            other_cond  = ["Instruction" "Change_rule"];
+        end
+
+        c = 0;
+        for t = 1:height(protocol_table)
+            if any(types(t) == trial_types)
+                c = c + 1;
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name     = strcat('resp_idx_', num2str(t));
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).onset    = protocol_table.Onset_time(t);
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.Duration(t);
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).tmod     = 0;
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod     = struct('name', {}, 'param', {}, 'poly', {});
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth     = 1;
             end
         end
-        
-        for c2=1:length(other_cond)
-        if sum(string(protocol_table.trial_type) == other_cond(c2)) > 0
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).name = char(other_cond(c2));
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).onset = ...
-                protocol_table.onset(find(string(protocol_table.trial_type) == other_cond(c2))).'; 
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).duration = ...
-                protocol_table.duration(find(string(protocol_table.trial_type) == other_cond(c2))).';  
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).tmod = 0;
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).pmod = struct('name', {}, 'param', {}, 'poly', {});
-            matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c+c2).orth = 1;
-        end
+        for k = 1:numel(other_cond)
+            idx = types == other_cond(k);
+            if any(idx)
+                c = c + 1;
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).name     = char(other_cond(k));
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).onset    = protocol_table.Onset_time(idx).';
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).duration = protocol_table.Duration(idx).';
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).tmod     = 0;
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).pmod     = struct('name', {}, 'param', {}, 'poly', {});
+                matlabbatch{ind}.spm.stats.fmri_spec.sess.cond(c).orth     = 1;
+            end
         end
 
         matlabbatch{ind}.spm.stats.fmri_spec.sess.multi = {''};
@@ -101,7 +98,7 @@ for i = 1:size(data,1)
         matlabbatch{ind}.spm.stats.fmri_spec.bases.hrf.derivs = [0 0];
         matlabbatch{ind}.spm.stats.fmri_spec.volt = 1;
         matlabbatch{ind}.spm.stats.fmri_spec.global = 'None'; 
-        matlabbatch{ind}.spm.stats.fmri_spec.mthresh = 0.8; 
+        matlabbatch{ind}.spm.stats.fmri_spec.mthresh = 0.5; 
         matlabbatch{ind}.spm.stats.fmri_spec.mask = {''};
         matlabbatch{ind}.spm.stats.fmri_spec.cvi = 'AR(1)';
         ind = ind + 1; 
