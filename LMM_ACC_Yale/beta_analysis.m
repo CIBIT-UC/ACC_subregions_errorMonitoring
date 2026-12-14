@@ -10,7 +10,7 @@ root      = 'F:/ACCsubregions_data/';
 vois_dir  = 'F:/ACCsubregions_data/ROIs/Atlas/';
 glm_name  = 'GLM_trial_mask05';
 tag       = 'pernet_mask05_tsnr20';                        % output file suffix
-tsnr_dir  = fullfile(root, 'tsnrMaps_output', 'tsnr');   % mapas tSNR (nao dependem do GLM)
+tsnr_dir  = fullfile(root, 'tsnrMaps_output', 'tsnr');   % tSNR maps
 tsnr_min  = 20;     % -Inf = no criteria
 min_vox   = 10;     % min voxel number per subregion and run
 sub_idx   = [];     % [] = all;
