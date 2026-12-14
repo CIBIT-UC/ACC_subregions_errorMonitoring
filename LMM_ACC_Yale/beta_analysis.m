@@ -65,7 +65,7 @@ for i = sub_idx
         spm_folder = [data_func(j).folder, '/', data_func(j).name, '/', glm_name];
 
         if ~exist(strcat(spm_folder, '/SPM.mat'), 'file')
-            warning('Sem SPM.mat: %s %s', data(i).name, data_func(j).name); continue
+            warning('No SPM.mat: %s %s', data(i).name, data_func(j).name); continue
         end
 
         % Load SPM file
@@ -99,7 +99,7 @@ for i = sub_idx
         Vb    = spm_vol(beta_file_base);
         const = spm_read_vols(Vb);
         ts    = spm_read_vols(spm_vol(tsnr_file));
-        assert(isequal(size(const), size(ts)), 'Grelhas diferentes: %s %s', ...
+        assert(isequal(size(const), size(ts)), 'Different: %s %s', ...
             data(i).name, data_func(j).name);
 
         % Voxel selection
