@@ -6,6 +6,13 @@ clear all; close all; clc;
 dir_files = 'F:\ACC_subregions\Data\'; 
 
 catchT_errorRate = [];
+
+ct_obsCorr_errorRate = [];
+ct_obsErr_errorRate = [];
+ct_obsCorr_len = [];
+ct_obsErr_len = [];
+ct_obsCorr_corr = [];
+ct_obsErr_corr = [];
 %%
 
 for s = 2:11
@@ -23,6 +30,8 @@ for s = 2:11
     end
     
     catch_trials = [];
+    ct_obsCorr = [];
+    ct_obsErr = [];
 
     for r =runs
         
@@ -239,21 +248,61 @@ for s = 2:11
                             click_trial == 2)
 
                             catch_trials = [catch_trials, "Correct"];
+
+                            if ((ismember(triggers.dataMat(1,t), resp_18) && triggers.dataMat(2,t) == 18) || ...
+                            (ismember(triggers.dataMat(1,t), resp_19) && triggers.dataMat(2,t) == 19) || ...
+                            (ismember(triggers.dataMat(1,t), resp_20) && triggers.dataMat(2,t) == 20) || ...
+                            (ismember(triggers.dataMat(1,t), resp_21) && triggers.dataMat(2,t) == 21)) && ...
+                            click_trial == 1
+                                ct_obsCorr = [ct_obsCorr, "Correct"];
+                            else
+                                ct_obsErr = [ct_obsErr, "Correct"];
+                            end
+                            
                         else
                             catch_trials = [catch_trials, "Error"];
 
                         end   
                     else
                         catch_trials = [catch_trials, "Error"];
+
+                        if ((ismember(triggers.dataMat(1,t), resp_18) && triggers.dataMat(2,t) == 18) || ...
+                        (ismember(triggers.dataMat(1,t), resp_19) && triggers.dataMat(2,t) == 19) || ...
+                        (ismember(triggers.dataMat(1,t), resp_20) && triggers.dataMat(2,t) == 20) || ...
+                        (ismember(triggers.dataMat(1,t), resp_21) && triggers.dataMat(2,t) == 21)) && ...
+                        click_trial == 2
+                            ct_obsCorr = [ct_obsCorr, "Error"];
+                        else
+                            ct_obsErr = [ct_obsErr, "Error"];                      
+                        end
                     end
-                        
+
+                else
+                    catch_trials = [catch_trials, "Error"];
+                    
+                    if (ismember(triggers.dataMat(1,t), resp_18) && triggers.dataMat(2,t) == 18) || ...
+                        (ismember(triggers.dataMat(1,t), resp_19) && triggers.dataMat(2,t) == 19) || ...
+                        (ismember(triggers.dataMat(1,t), resp_20) && triggers.dataMat(2,t) == 20) || ...
+                        (ismember(triggers.dataMat(1,t), resp_21) && triggers.dataMat(2,t) == 21)
+                    
+                        ct_obsCorr = [ct_obsCorr, "Error"];
+                    else
+                        ct_obsErr = [ct_obsErr, "Error"];  
+                    end
                 end
             end
         end
     end
-    if length(catch_trials)>0
-        catchT_errorRate = [catchT_errorRate sum(catch_trials == "Error")/length(catch_trials)];
-    end
+    catchT_errorRate = [catchT_errorRate sum(catch_trials == "Error")/length(catch_trials)];
+    
+    ct_obsCorr_errorRate = [ct_obsCorr_errorRate sum(ct_obsCorr == "Error")/length(ct_obsCorr)];
+    ct_obsErr_errorRate = [ct_obsErr_errorRate sum(ct_obsErr == "Error")/length(ct_obsErr)];
+    
+    ct_obsCorr_len = [ct_obsCorr_len length(ct_obsCorr)];
+    ct_obsErr_len = [ct_obsErr_len length(ct_obsErr)];
+    
+    ct_obsCorr_corr = [ct_obsCorr_corr sum(ct_obsCorr == "Correct")];
+    ct_obsErr_corr = [ct_obsErr_corr sum(ct_obsErr == "Correct")];
 end
 
 
