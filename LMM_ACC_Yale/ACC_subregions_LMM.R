@@ -188,15 +188,15 @@ m2a <- lmer(diff ~ Condition * VOI + age_c + gender +
               (1 | Participant) + (1 | Participant:Condition) + (1 | Participant:VOI),
             data = diff_df, REML = TRUE)
 a2a_S <- anova(m2a, type = 3, ddf = "Satterthwaite")
-cat("\n== Stage 2a: Type III F (Satterthwaite) ==\n"); print(a2a_S)
-cat("\n== Stage 2a: Type III F (Kenward-Roger) ==\n")
+cat("\n== Stage 2: Type III F (Satterthwaite) ==\n"); print(a2a_S)
+cat("\n== Stage 2: Type III F (Kenward-Roger) ==\n")
 a2a_KR <- tryCatch({ r <- anova(m2a, type = 3, ddf = "Kenward-Roger"); print(r); r },
                    error = function(e) { message("KR failed: ", e$message); NULL })
 perf_main <- summary(m2a, ddf = "Satterthwaite")$coefficients["(Intercept)", , drop = FALSE]
 cat("\n== Performance main effect (intercept) ==\n"); print(perf_main)
 cat("Singular fit:", isSingular(m2a), "\n"); print(VarCorr(m2a), comp = "Variance")
 capture.output(print(a2a_S), print(a2a_KR), print(perf_main), print(VarCorr(m2a), comp = "Variance"),
-               file = out("stage2a_results.txt"))
+               file = out("stage2_results.txt"))
 
 # Table with the effects named as in the original factorial design. Because the dependent
 # variable is Error - Correct, every term of this model is a Performance effect:
@@ -211,12 +211,12 @@ stage2a_table <- function(a, cf) {
              F = c(cf[, "t value"]^2, a[["F value"]]), p = c(cf[, "Pr(>|t|)"], a[["Pr(>F)"]]))
 }
 tab_S <- stage2a_table(a2a_S, summary(m2a, ddf = "Satterthwaite")$coefficients["(Intercept)", , drop = FALSE])
-cat("\n== Stage 2a, effects named as Performance terms (Satterthwaite) ==\n"); print(tab_S, digits = 4)
-write.csv(tab_S, out("Stage2a_Performance_effects_Satterthwaite.csv"), row.names = FALSE)
+cat("\n== Stage 2, effects named as Performance terms (Satterthwaite) ==\n"); print(tab_S, digits = 4)
+write.csv(tab_S, out("Stage2_Performance_effects_Satterthwaite.csv"), row.names = FALSE)
 if (!is.null(a2a_KR)) {
   tab_K <- tryCatch(stage2a_table(a2a_KR, summary(m2a, ddf = "Kenward-Roger")$coefficients["(Intercept)", , drop = FALSE]),
                     error = function(e) NULL)
-  if (!is.null(tab_K)) write.csv(tab_K, out("Stage2a_Performance_effects_KenwardRoger.csv"), row.names = FALSE)
+  if (!is.null(tab_K)) write.csv(tab_K, out("Stage2_Performance_effects_KenwardRoger.csv"), row.names = FALSE)
 }
 
 # ==============================================================================
@@ -280,9 +280,9 @@ perf_es <- es_tbl(pm$m, "perf")
 tab_S$partial_eta2 <- peta(tab_S$F, tab_S$NumDF, tab_S$DenDF)
 tab_S$dz <- NA_real_; tab_S$dz_lo <- NA_real_; tab_S$dz_hi <- NA_real_
 tab_S[tab_S$Effect == "Performance", c("dz", "dz_lo", "dz_hi")] <- as.list(perf_es)
-cat("\n== Stage 2a effects with effect sizes (partial eta^2; d_z for the Performance main effect) ==\n")
+cat("\n== Stage 2 effects with effect sizes (partial eta^2; d_z for the Performance main effect) ==\n")
 print(tab_S, digits = 3)
-write.csv(tab_S, out("Stage2a_Performance_effects_Satterthwaite.csv"), row.names = FALSE)
+write.csv(tab_S, out("Stage2_Performance_effects_Satterthwaite.csv"), row.names = FALSE)
 
 es_grad <- grad |> group_by(Condition) |>
   group_modify(~ es_tbl(.x$slope, "slope"))
@@ -309,11 +309,11 @@ region_analysis <- function(regions, tag, omnibus = FALSE) {
   if (omnibus) {
     mr <- lmer(diff ~ Condition * Region + age_c + gender +
                  (1 | Participant) + (1 | Participant:Condition) + (1 | Participant:Region), data = rd, REML = TRUE)
-    cat("\n== Regions, Stage 2a: Type III F (Satterthwaite) ==\n"); print(anova(mr, type = 3, ddf = "Satterthwaite"))
-    cat("== Regions, Stage 2a: Type III F (Kenward-Roger) ==\n")
+    cat("\n== Regions, Stage 2: Type III F (Satterthwaite) ==\n"); print(anova(mr, type = 3, ddf = "Satterthwaite"))
+    cat("== Regions, Stage 2: Type III F (Kenward-Roger) ==\n")
     tryCatch(print(anova(mr, type = 3, ddf = "Kenward-Roger")), error = function(e) message("KR failed: ", e$message))
     print(summary(mr, ddf = "Satterthwaite")$coefficients["(Intercept)", , drop = FALSE]); cat("Singular fit:", isSingular(mr), "\n")
-    capture.output(print(anova(mr, type = 3, ddf = "Satterthwaite")), file = fn("stage2a.txt"))
+    capture.output(print(anova(mr, type = 3, ddf = "Satterthwaite")), file = fn("stage2.txt"))
     # Effect sizes (partial eta^2 = F*df1/(F*df1+df2), approximate with Satterthwaite df).
     # The intercept is the Performance effect (not listed by anova): F = t^2 with 1 df.
     at <- as.data.frame(anova(mr, type = 3, ddf = "Satterthwaite"))
@@ -324,8 +324,8 @@ region_analysis <- function(regions, tag, omnibus = FALSE) {
     tab_r$maps_to <- c("Performance", "Performance x Condition", "Performance x Region", "Performance x Condition x Region")[
       match(tab_r$Effect, c("(Intercept)", "Condition", "Region", "Condition:Region"))]
     tab_r$partial_eta2 <- peta(tab_r$F, tab_r$NumDF, tab_r$DenDF)
-    cat("\n== Regions, Stage 2a effects with partial eta^2 ==\n"); print(tab_r, digits = 3)
-    write.csv(tab_r, fn("stage2a_effects.csv"), row.names = FALSE)
+    cat("\n== Regions, Stage 2 effects with partial eta^2 ==\n"); print(tab_r, digits = 3)
+    write.csv(tab_r, fn("stage2_effects.csv"), row.names = FALSE)
   }
   # Error - Correct per Condition x Region (family = conditions x regions, Holm)
   cl <- rd |> group_by(Condition, Region) |>
