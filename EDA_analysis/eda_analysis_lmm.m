@@ -136,4 +136,4 @@ writetable(lmm_table, 'F:\ACCsubregions_data\results\EDA_SCR_amplitudes_05_6_all
 scr_freq_table = array2table(scr_freq, 'VariableNames', ...
     {'Participant', 'Run', 'Condition', 'Performance', 'SCR_freq', 'Age', 'Gender'});
 
-writetable(scr_freq_table, 'F:\ACC_subregions\Data\results\EDA_SCR_frequency_05_6_all_conds.xls');
+writetable(scr_freq_table, 'F:\ACC_subregions_data\results\EDA_SCR_frequency_05_6_all_conds.xls');
