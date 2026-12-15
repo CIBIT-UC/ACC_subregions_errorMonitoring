@@ -2,3 +2,6 @@ Behavioural_analysis (few seconds)
 1. Edit data_dir (mixedModel_behaviouralAnalysis.m, matlab)
 2. Run mixedModel_behaviouralAnalysis.m (matlab) - output: mixedModel_behaviouralData.xls
 3. Run behavioural_analysis_LMM.R
+
+Frequencies of different response types
+1. Run responses_frequency.m
