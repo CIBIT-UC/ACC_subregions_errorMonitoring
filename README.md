@@ -5,6 +5,7 @@
 - Behavioural_analysis: code for analysing the impact of condition, instruction/difficulty, and run order/learning effects on error rates using a linear mixed-effects model. **Requirements**: Matlab R2018b, R V4.6.2.
 - LMM_ACC_Yale: code for analysing the impact of condition, performance, and ACC subregion (based on the Yale atlas) on neural activity using a linear mixed-effects model. **Requirements**: Matlab R2019b, SPM12, R V4.6.2.
 - LMM_ACC_Yale_Feedback: code for studying the influence of feedback on ACC activity. **Requirements**: Matlab R2019b, SPM12, R V4.6.2.
+- coverage: code for analysing the mean coverage of each subregion for different masking thresholds. **Requirements**: Matlab R2019b, SPM12.
 - EDA_analysis: code for running the EDA analysis. **Requirements**: Python 3.10, BV V22.4, SPSS V27, [bvbabel](https://github.com/ofgulban/bvbabel), [neurokit2](https://neuropsychology.github.io/NeuroKit/), [matplotlib](https://matplotlib.org/), [numpy](https://numpy.org/), [bvbabel](https://github.com/ofgulban/bvbabel), [scipy](https://scipy.org/), [pandas](https://pandas.pydata.org/).
 
 # Installation
